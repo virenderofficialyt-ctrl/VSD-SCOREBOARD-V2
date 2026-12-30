@@ -4,326 +4,456 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>VSD ENTERTAINMENTS | SCOREBOARD V2</title>
+  <meta name="theme-color" content="#080d18">
+  <title>VSD ENTERTAINMENTS | Live Scoreboard V2</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
-<header class="topbar">
-  <div>
-    <h1>VSD <span>ENTERTAINMENTS</span></h1>
-    <p>LIVE BROADCAST CONTROL</p>
-  </div>
-  <div class="top-actions">
-    <span id="connectionStatus" class="status">Connecting...</span>
-    <button id="logoutBtn" class="secondary hidden">Logout</button>
-  </div>
-</header>
+  <!-- LOGIN -->
+  <section id="loginPanel" class="login-panel">
+    <div class="login-card">
+      <div class="brand-mark">VSD</div>
+      <h1>VSD ENTERTAINMENTS</h1>
+      <p>LIVE BROADCAST CONTROL</p>
 
-<main>
-  <section id="loginPanel" class="panel login-panel">
-    <h2>Dashboard Login</h2>
-    <p>Sign in with your authorized VSD account.</p>
-    <label>Email</label>
-    <input id="loginEmail" type="email" placeholder="Authorized email">
-    <label>Password</label>
-    <input id="loginPassword" type="password" placeholder="Password">
-    <button id="loginBtn" class="primary full">LOGIN</button>
-    <p id="loginMessage" class="message"></p>
+      <form id="loginForm">
+        <label>Email Address</label>
+        <input id="loginEmail" type="email"
+          placeholder="Authorized email" required>
+
+        <label>Password</label>
+        <input id="loginPassword" type="password"
+          placeholder="Firebase password" required>
+
+        <button type="submit" id="loginBtn">LOGIN TO DASHBOARD</button>
+        <p id="loginMessage" class="status-message"></p>
+      </form>
+    </div>
   </section>
 
-  <section id="dashboard" class="hidden">
+  <!-- MAIN DASHBOARD -->
+  <main id="dashboard" class="dashboard hidden">
 
-    <div class="dashboard-heading">
+    <header class="topbar">
       <div>
-        <h2>Broadcast Dashboard</h2>
-        <p>Control your live graphics from one screen.</p>
+        <div class="brand-title">VSD ENTERTAINMENTS</div>
+        <div class="brand-subtitle">LIVE SCOREBOARD V2</div>
       </div>
-      <div class="heading-actions">
-        <button id="openOverlayBtn" class="primary">OPEN OBS OVERLAY</button>
-        <button id="refreshPreviewBtn" class="secondary">REFRESH PREVIEW</button>
+
+      <div class="top-actions">
+        <span id="connectionStatus" class="connection-status">
+          Connecting...
+        </span>
+        <button id="openOverlayBtn" type="button">OPEN OBS OVERLAY</button>
+        <button id="logoutBtn" type="button" class="danger-btn">LOGOUT</button>
       </div>
-    </div>
+    </header>
 
-    <div class="main-grid">
+    <div class="dashboard-grid">
 
-      <div class="left-column">
+      <!-- MATCH SETUP -->
+      <section class="panel">
+        <div class="panel-heading">
+          <h2>⚙️ MATCH SETUP</h2>
+          <span class="section-note">Match information</span>
+        </div>
 
-        <section class="panel">
-          <h3>01 · MATCH SETUP</h3>
+        <div class="form-grid">
+          <div>
+            <label>Sport</label>
+            <select id="sportSelect">
+              <option value="football">Football</option>
+              <option value="cricket">Cricket</option>
+              <option value="kabaddi">Kabaddi</option>
+              <option value="volleyball">Volleyball</option>
+              <option value="basketball">Basketball</option>
+              <option value="badminton">Badminton</option>
+              <option value="hockey">Hockey</option>
+              <option value="esports">Esports</option>
+              <option value="general">General Event</option>
+              <option value="custom">Custom</option>
+            </select>
+          </div>
+
+          <div>
+            <label>Tournament Name</label>
+            <input id="tournamentName" placeholder="Tournament name">
+          </div>
+
+          <div>
+            <label>Match Title</label>
+            <input id="matchTitle" placeholder="Match title">
+          </div>
+
+          <div>
+            <label>Venue</label>
+            <input id="venue" placeholder="Ground / Stadium">
+          </div>
+
+          <div>
+            <label>Period / Match Stage</label>
+            <input id="matchPeriod" placeholder="1st Half / 1st Innings">
+          </div>
+
+          <div>
+            <label>Match ID</label>
+            <input id="matchId" placeholder="Auto generated" disabled>
+          </div>
+        </div>
+
+        <div class="team-setup-grid">
+
+          <div class="team-card">
+            <h3>TEAM A</h3>
+            <label>Team Name</label>
+            <input id="teamAName" placeholder="Team A">
+
+            <label>Team Color</label>
+            <input id="teamAColor" type="color" value="#e53935">
+
+            <label>Team Logo URL</label>
+            <input id="teamALogo" type="url" placeholder="https://...">
+
+            <img id="teamAPreview" class="image-preview"
+              alt="Team A logo preview">
+          </div>
+
+          <div class="team-card">
+            <h3>TEAM B</h3>
+            <label>Team Name</label>
+            <input id="teamBName" placeholder="Team B">
+
+            <label>Team Color</label>
+            <input id="teamBColor" type="color" value="#1565c0">
+
+            <label>Team Logo URL</label>
+            <input id="teamBLogo" type="url" placeholder="https://...">
+
+            <img id="teamBPreview" class="image-preview"
+              alt="Team B logo preview">
+          </div>
+
+        </div>
+
+        <div class="form-grid">
+          <div>
+            <label>VSD Logo URL</label>
+            <input id="vsdLogoUrl" type="url"
+              placeholder="https://...">
+            <img id="vsdLogoPreview" class="image-preview"
+              alt="VSD logo preview">
+          </div>
+
+          <div>
+            <label>Tournament Logo URL</label>
+            <input id="tournamentLogoUrl" type="url"
+              placeholder="https://...">
+            <img id="tournamentLogoPreview" class="image-preview"
+              alt="Tournament logo preview">
+          </div>
+        </div>
+
+        <button id="saveMatchSettingsBtn" type="button" class="primary-btn">
+          SAVE MATCH SETTINGS
+        </button>
+      </section>
+
+      <!-- LIVE SCORE -->
+      <section class="panel">
+        <div class="panel-heading">
+          <h2>🔴 LIVE SCORE CONTROL</h2>
+          <span class="live-indicator">LIVE</span>
+        </div>
+
+        <div class="scoreboard-control">
+          <div class="score-team">
+            <span id="scoreTeamAName">TEAM A</span>
+            <strong id="scoreADisplay">0</strong>
+            <div class="score-buttons">
+              <button id="scoreAMinus" type="button">−</button>
+              <button id="scoreAPlus" type="button">+</button>
+            </div>
+          </div>
+
+          <div class="score-separator">VS</div>
+
+          <div class="score-team">
+            <span id="scoreTeamBName">TEAM B</span>
+            <strong id="scoreBDisplay">0</strong>
+            <div class="score-buttons">
+              <button id="scoreBMinus" type="button">−</button>
+              <button id="scoreBPlus" type="button">+</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="timer-panel">
+          <div>
+            <label>LIVE MATCH TIMER</label>
+            <strong id="timerDisplay">00:00</strong>
+          </div>
+          <div class="timer-buttons">
+            <button id="timerStart" type="button">START</button>
+            <button id="timerPause" type="button">PAUSE</button>
+            <button id="timerReset" type="button">RESET</button>
+          </div>
+        </div>
+
+        <div id="sportControls" class="sport-controls">
+          <h3>SPORT CONTROLS</h3>
+          <p>Select a sport to load its controls.</p>
+        </div>
+
+        <button id="saveSportDataBtn" type="button" class="primary-btn">
+          SAVE SPORT DATA
+        </button>
+      </section>
+
+      <!-- MATCH EVENTS -->
+      <section class="panel">
+        <div class="panel-heading">
+          <h2>⚽ MATCH EVENTS</h2>
+        </div>
+
+        <div class="form-grid">
+          <div>
+            <label>Team</label>
+            <select id="eventTeam">
+              <option value="A">Team A</option>
+              <option value="B">Team B</option>
+              <option value="both">Both Teams</option>
+            </select>
+          </div>
+
+          <div>
+            <label>Event Type</label>
+            <select id="eventType">
+              <option value="Goal">Goal</option>
+              <option value="Own Goal">Own Goal</option>
+              <option value="Penalty Goal">Penalty Goal</option>
+              <option value="Yellow Card">Yellow Card</option>
+              <option value="Red Card">Red Card</option>
+              <option value="Substitution">Substitution</option>
+              <option value="Save">Save</option>
+              <option value="Wicket">Wicket</option>
+              <option value="Four">Four</option>
+              <option value="Six">Six</option>
+              <option value="Boundary">Boundary</option>
+              <option value="Raid Point">Raid Point</option>
+              <option value="Bonus Point">Bonus Point</option>
+              <option value="Tackle">Tackle</option>
+              <option value="Timeout">Timeout</option>
+              <option value="Custom Event">Custom Event</option>
+            </select>
+          </div>
+
+          <div>
+            <label>Player Name</label>
+            <input id="eventPlayer" placeholder="Player name">
+          </div>
+
+          <div>
+            <label>Minute / Over / Time</label>
+            <input id="eventMinute" placeholder="e.g. 25'">
+          </div>
+        </div>
+
+        <label>Event Description</label>
+        <input id="eventDescription"
+          placeholder="Enter event details">
+
+        <button id="addEventBtn" type="button" class="primary-btn">
+          ADD EVENT
+        </button>
+
+        <div id="eventHistory" class="event-history">
+          No events yet.
+        </div>
+      </section>
+
+      <!-- BROADCAST DETAILS -->
+      <section class="panel">
+        <div class="panel-heading">
+          <h2>📺 BROADCAST DETAILS</h2>
+        </div>
+
+        <div class="form-grid">
+          <div>
+            <label>Commentator 1</label>
+            <input id="commentator1" placeholder="Commentator name">
+          </div>
+
+          <div>
+            <label>Commentator 2</label>
+            <input id="commentator2" placeholder="Commentator name">
+          </div>
+
+          <div>
+            <label>Sponsor Name</label>
+            <input id="sponsorName" placeholder="Sponsor name">
+          </div>
+
+          <div>
+            <label>Sponsor Logo URL</label>
+            <input id="sponsorLogoUrl" type="url"
+              placeholder="https://...">
+            <img id="sponsorLogoPreview" class="image-preview"
+              alt="Sponsor logo preview">
+          </div>
+        </div>
+
+        <label>Scrolling Ticker</label>
+        <input id="tickerText" placeholder="Breaking news / match update">
+
+        <label>Lower Third Text</label>
+        <input id="lowerThirdText" placeholder="Player / announcement">
+
+        <label>Event Alert Text</label>
+        <input id="eventAlertText" placeholder="Goal! / WICKET! / POINT!">
+
+        <button id="saveBroadcastBtn" type="button" class="primary-btn">
+          SAVE BROADCAST DETAILS
+        </button>
+      </section>
+
+      <!-- GRAPHICS CONTROL -->
+      <section class="panel">
+        <div class="panel-heading">
+          <h2>🎨 GRAPHICS CONTROL</h2>
+        </div>
+
+        <div class="master-control">
+          <label for="masterGraphics">MASTER GRAPHICS</label>
+          <input id="masterGraphics" type="checkbox" checked>
+          <span>Enable / Disable all graphics</span>
+        </div>
+
+        <div id="graphicsList" class="graphics-list"></div>
+
+        <div class="graphic-editor">
+          <h3>GRAPHIC POSITION & SIZE</h3>
+
+          <label>Select Graphic</label>
+          <select id="graphicSelect">
+            <option value="scoreboard">Scoreboard</option>
+            <option value="teamAEvents">Team A Events</option>
+            <option value="teamBEvents">Team B Events</option>
+            <option value="vsdLogo">VSD Logo</option>
+            <option value="commentators">Commentators</option>
+            <option value="ticker">Ticker</option>
+            <option value="sponsor">Sponsor</option>
+            <option value="alert">Event Alert</option>
+            <option value="stats">Stats</option>
+            <option value="lowerThird">Lower Third</option>
+          </select>
 
           <div class="form-grid">
             <div>
-              <label>Sport</label>
-              <select id="sportSelect">
-                <option value="football">Football</option>
-                <option value="cricket">Cricket</option>
-                <option value="kabaddi">Kabaddi</option>
-                <option value="volleyball">Volleyball</option>
-                <option value="basketball">Basketball</option>
-                <option value="badminton">Badminton</option>
-                <option value="hockey">Hockey</option>
-                <option value="esports">Esports</option>
-                <option value="general">General Event</option>
-                <option value="custom">Custom</option>
-              </select>
+              <label>X Position (%)</label>
+              <input id="graphicX" type="number" min="0" max="100">
             </div>
             <div>
-              <label>Tournament</label>
-              <input id="tournamentName" placeholder="Tournament name">
-            </div>
-            <div class="wide">
-              <label>Match title</label>
-              <input id="matchTitle" placeholder="Team A vs Team B">
+              <label>Y Position (%)</label>
+              <input id="graphicY" type="number" min="0" max="100">
             </div>
             <div>
-              <label>Venue</label>
-              <input id="venue" placeholder="Ground / Stadium">
+              <label>Width (%)</label>
+              <input id="graphicWidth" type="number" min="1" max="100">
             </div>
             <div>
-              <label>Match period</label>
-              <input id="matchPeriod" placeholder="1st Half">
-            </div>
-          </div>
-
-          <div class="team-setup">
-            <div class="team-card">
-              <h4>TEAM A</h4>
-              <label>Team name</label>
-              <input id="teamAName" placeholder="Team A">
-              <label>Team colour</label>
-              <input id="teamAColor" type="color" value="#1769FF">
-              <label>Team logo image URL</label>
-              <input id="teamALogo" type="url" placeholder="https://...">
-              <img id="teamAPreview" class="url-preview" alt="Team A logo preview">
-            </div>
-            <div class="team-card">
-              <h4>TEAM B</h4>
-              <label>Team name</label>
-              <input id="teamBName" placeholder="Team B">
-              <label>Team colour</label>
-              <input id="teamBColor" type="color" value="#FF263D">
-              <label>Team logo image URL</label>
-              <input id="teamBLogo" type="url" placeholder="https://...">
-              <img id="teamBPreview" class="url-preview" alt="Team B logo preview">
-            </div>
-          </div>
-
-          <div class="form-grid">
-            <div class="wide">
-              <label>VSD Logo image URL (permanent)</label>
-              <input id="vsdLogoUrl" type="url" placeholder="https://...">
-              <img id="vsdLogoPreview" class="url-preview logo-preview" alt="VSD logo preview">
-            </div>
-          </div>
-
-          <button id="saveMatchBtn" class="primary">SAVE MATCH SETTINGS</button>
-        </section>
-
-        <section class="panel">
-          <h3>02 · LIVE SCORE CONTROL</h3>
-          <div class="score-controls">
-            <div class="score-team">
-              <h4 id="scoreTeamAName">TEAM A</h4>
-              <strong id="scoreAValue">0</strong>
-              <div class="button-row">
-                <button id="scoreAMinus" class="danger">−</button>
-                <button id="scoreAPlus" class="primary">+</button>
-              </div>
-            </div>
-            <div class="score-team">
-              <h4 id="scoreTeamBName">TEAM B</h4>
-              <strong id="scoreBValue">0</strong>
-              <div class="button-row">
-                <button id="scoreBMinus" class="danger">−</button>
-                <button id="scoreBPlus" class="primary">+</button>
-              </div>
-            </div>
-          </div>
-
-          <div class="timer-panel">
-            <div>
-              <label>Match timer (MM:SS)</label>
-              <strong id="matchTimer">00:00</strong>
-            </div>
-            <div class="button-row">
-              <button id="timerStartBtn" class="primary">START</button>
-              <button id="timerPauseBtn" class="secondary">PAUSE</button>
-              <button id="timerResetBtn" class="danger">RESET</button>
-            </div>
-          </div>
-
-          <div id="sportControls" class="sport-controls"></div>
-          <button id="saveSportDataBtn" class="secondary">SAVE SPORT DETAILS</button>
-        </section>
-
-        <section class="panel">
-          <h3>03 · MATCH EVENTS</h3>
-          <div class="form-grid">
-            <div>
-              <label>Team</label>
-              <select id="eventTeam">
-                <option value="A">Team A</option>
-                <option value="B">Team B</option>
-                <option value="neutral">Match / General</option>
-              </select>
+              <label>Height (%)</label>
+              <input id="graphicHeight" type="number" min="1" max="100">
             </div>
             <div>
-              <label>Event type</label>
-              <select id="eventType">
-                <option>Goal</option>
-                <option>Own Goal</option>
-                <option>Penalty Goal</option>
-                <option>Yellow Card</option>
-                <option>Red Card</option>
-                <option>Substitution</option>
-                <option>Save</option>
-                <option>Wicket</option>
-                <option>Boundary</option>
-                <option>Raid Point</option>
-                <option>Bonus Point</option>
-                <option>Tackle</option>
-                <option>Timeout</option>
-                <option>Custom Event</option>
-              </select>
+              <label>Opacity (%)</label>
+              <input id="graphicOpacity" type="number" min="0" max="100">
             </div>
             <div>
-              <label>Player name</label>
-              <input id="eventPlayer" placeholder="Player name">
+              <label>Font Size (px)</label>
+              <input id="graphicFontSize" type="number" min="6" max="100">
             </div>
             <div>
-              <label>Minute / Time</label>
-              <input id="eventMinute" placeholder="e.g. 35">
-            </div>
-            <div class="wide">
-              <label>Event description</label>
-              <input id="eventDescription" placeholder="Event details">
-            </div>
-          </div>
-          <button id="addEventBtn" class="primary">ADD EVENT</button>
-          <div id="eventHistory" class="history-list"></div>
-        </section>
-
-        <section class="panel">
-          <h3>04 · BROADCAST DETAILS</h3>
-          <div class="form-grid">
-            <div>
-              <label>Commentator 1</label>
-              <input id="commentator1" placeholder="Name">
+              <label>Background Color</label>
+              <input id="graphicBgColor" type="color">
             </div>
             <div>
-              <label>Commentator 2</label>
-              <input id="commentator2" placeholder="Name">
-            </div>
-            <div class="wide">
-              <label>Bottom ticker</label>
-              <input id="tickerText" placeholder="Breaking news / match updates">
+              <label>Background HEX</label>
+              <input id="graphicBgHex" type="text" placeholder="#101820">
             </div>
             <div>
-              <label>Sponsor name</label>
-              <input id="sponsorName" placeholder="Sponsor">
+              <label>Text Color</label>
+              <input id="graphicTextColor" type="color">
             </div>
             <div>
-              <label>Sponsor image URL</label>
-              <input id="sponsorLogoUrl" type="url" placeholder="https://...">
+              <label>Text HEX</label>
+              <input id="graphicTextHex" type="text" placeholder="#FFFFFF">
             </div>
-            <div class="wide">
-              <label>Lower third message</label>
-              <input id="lowerThirdText" placeholder="Message">
-            </div>
-            <div class="wide">
-              <label>Goal / Event alert</label>
-              <input id="eventAlertText" placeholder="Alert message">
-            </div>
-            <div>
-              <label>Tournament logo URL</label>
-              <input id="tournamentLogoUrl" type="url" placeholder="https://...">
-            </div>
-          </div>
-          <button id="saveBroadcastBtn" class="primary">SAVE BROADCAST DETAILS</button>
-        </section>
-
-        <section class="panel">
-          <h3>05 · GRAPHICS CONTROL</h3>
-          <label class="switch-row">
-            <input id="masterGraphics" type="checkbox" checked>
-            <span>MASTER GRAPHICS ON / OFF</span>
-          </label>
-          <div id="graphicsList" class="graphics-list"></div>
-
-          <div class="editor-grid">
-            <div>
-              <label>Select graphic</label>
-              <select id="graphicSelect">
-                <option value="scoreboard">Main Scoreboard</option>
-                <option value="teamAEvents">Team A Events</option>
-                <option value="teamBEvents">Team B Events</option>
-                <option value="vsdLogo">VSD Logo</option>
-                <option value="commentators">Commentators</option>
-                <option value="ticker">Ticker</option>
-                <option value="sponsor">Sponsor</option>
-                <option value="alert">Event Alert</option>
-                <option value="stats">Match Stats</option>
-                <option value="lowerThird">Lower Third</option>
-              </select>
-            </div>
-            <div><label>X position (%)</label><input id="graphicX" type="number" min="0" max="100"></div>
-            <div><label>Y position (%)</label><input id="graphicY" type="number" min="0" max="100"></div>
-            <div><label>Width (%)</label><input id="graphicWidth" type="number" min="1" max="100"></div>
-            <div><label>Height (%)</label><input id="graphicHeight" type="number" min="1" max="100"></div>
-            <div><label>Opacity (0–1)</label><input id="graphicOpacity" type="number" min="0" max="1" step="0.05"></div>
-            <div><label>Font size (%)</label><input id="graphicFontSize" type="number" min="30" max="200"></div>
-            <div><label>Background colour</label><input id="graphicBgColor" type="color"></div>
-            <div><label>Background HEX</label><input id="graphicBgHex" placeholder="#1769FF"></div>
-            <div><label>Text colour</label><input id="graphicTextColor" type="color"></div>
-            <div><label>Text HEX</label><input id="graphicTextHex" placeholder="#FFFFFF"></div>
           </div>
 
           <div class="button-row">
-            <button id="applyGraphicBtn" class="primary">APPLY THIS GRAPHIC</button>
-            <button id="resetGraphicBtn" class="secondary">RESET THIS GRAPHIC</button>
-            <button id="applyAllGraphicsBtn" class="secondary">SAVE ALL GRAPHICS</button>
+            <button id="applyGraphicBtn" type="button">APPLY</button>
+            <button id="resetGraphicBtn" type="button">RESET GRAPHIC</button>
+            <button id="saveAllGraphicsBtn" type="button">SAVE ALL</button>
           </div>
-          <p class="hint">Preview mein graphic ko drag karke move aur bottom-right corner se resize bhi kar sakte ho.</p>
-        </section>
+        </div>
+      </section>
 
-        <section class="panel">
-          <h3>06 · MATCH MANAGEMENT</h3>
-          <div class="button-row wrap">
-            <button id="undoBtn" class="secondary">UNDO LAST SCORE</button>
-            <button id="resetMatchBtn" class="danger">RESET MATCH</button>
-            <button id="deleteMatchBtn" class="danger">DELETE MATCH</button>
-            <button id="masterResetBtn" class="danger">MASTER RESET</button>
-          </div>
-          <h4>Saved Matches</h4>
-          <div id="matchHistory" class="history-list"></div>
-        </section>
+      <!-- MATCH MANAGEMENT -->
+      <section class="panel">
+        <div class="panel-heading">
+          <h2>🗂️ MATCH MANAGEMENT</h2>
+        </div>
 
-      </div>
+        <div class="button-row">
+          <button id="undoBtn" type="button">UNDO LAST ACTION</button>
+          <button id="resetMatchBtn" type="button" class="danger-btn">
+            RESET CURRENT MATCH
+          </button>
+          <button id="deleteMatchBtn" type="button" class="danger-btn">
+            DELETE CURRENT MATCH
+          </button>
+          <button id="masterResetBtn" type="button" class="danger-btn">
+            MASTER RESET
+          </button>
+        </div>
 
-      <div class="right-column">
-        <section class="panel preview-panel">
-          <div class="preview-heading">
-            <div>
-              <h3>LIVE OVERLAY PREVIEW</h3>
-              <p>Transparent broadcast canvas</p>
-            </div>
-            <button id="refreshPreviewBtn2" class="secondary">↻</button>
-          </div>
-          <iframe id="overlayPreview" src="overlay.html?preview=1" title="VSD Overlay Preview"></iframe>
-          <button id="openOverlayBtn2" class="primary full">OPEN OVERLAY FOR OBS</button>
-        </section>
-        <section class="panel">
-          <h3>IMAGE URL GUIDE</h3>
-          <p class="hint">Use direct HTTPS image links. Recommended PNG for transparent logos and JPG/WebP for photos. No file upload is used.</p>
-          <p class="hint">VSD logo URL is saved as a permanent setting and is protected from match reset.</p>
-        </section>
-      </div>
+        <div id="matchHistory" class="match-history">
+          No saved matches.
+        </div>
+      </section>
+
+      <!-- OVERLAY PREVIEW -->
+      <section class="panel preview-panel">
+        <div class="panel-heading">
+          <h2>🖥️ LIVE OVERLAY PREVIEW</h2>
+          <span class="section-note">16:9 OBS view</span>
+        </div>
+
+        <div class="preview-actions">
+          <button id="refreshPreviewBtn" type="button">REFRESH PREVIEW</button>
+          <button id="openOverlayBtn2" type="button">OPEN FULL OVERLAY</button>
+        </div>
+
+        <div class="overlay-frame">
+          <iframe id="overlayPreview"
+            src="overlay.html?preview=1"
+            title="VSD Live Overlay Preview"></iframe>
+        </div>
+
+        <p class="help-text">
+          Preview mode: graphics can be adjusted from the graphics controls.
+        </p>
+      </section>
 
     </div>
-  </section>
-</main>
 
-<script type="module" src="app.js"></script>
+    <footer class="dashboard-footer">
+      VSD ENTERTAINMENTS · LIVE BROADCAST SYSTEM · VERSION 2
+    </footer>
+
+  </main>
+
+  <script type="module" src="app.js"></script>
 </body>
 </html>
