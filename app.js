@@ -1,8 +1,9 @@
 
 import {
+  getBroadcastRef,
   getFirebaseAuth,
   getBroadcastDatabase,
-  getBroadcastRef,
+  ref,
   onValue,
   set,
   update,
@@ -19,327 +20,107 @@ import {
 
 /* =========================================
    VSD ENTERTAINMENTS SCOREBOARD V2
-   Main dashboard controller
+   Dashboard + Firebase Engine
 ========================================= */
 
 const $ = id => document.getElementById(id);
 
-const auth = getFirebaseAuth();
-const db = getBroadcastDatabase();
-const rootRef = getBroadcastRef();
-
-let current = null;
-let currentLayout = null;
-let unsubscribe = null;
-let timerInterval = null;
-let lastSnapshot = null;
-let currentMatchId = null;
-let isFirstLoad = true;
+const ROOT = "vsd_broadcast_v2";
+const CURRENT = `${ROOT}/current`;
+const SETTINGS = `${CURRENT}/settings`;
+const EVENTS = `${CURRENT}/events`;
+const SPORT_DATA = `${CURRENT}/sportData`;
+const LAYOUT = `${ROOT}/layout`;
+const MATCHES = `${ROOT}/matches`;
 
 const DEFAULT_LAYOUT = {
-  scoreboard: {
-    x: 3, y: 5, width: 48, height: 16,
-    opacity: 100, fontSize: 24,
-    bg: "#101820", color: "#ffffff", visible: true
-  },
-  teamAEvents: {
-    x: 3, y: 23, width: 22, height: 8,
-    opacity: 100, fontSize: 16,
-    bg: "#101820", color: "#ffffff", visible: true
-  },
-  teamBEvents: {
-    x: 27, y: 23, width: 22, height: 8,
-    opacity: 100, fontSize: 16,
-    bg: "#101820", color: "#ffffff", visible: true
-  },
-  vsdLogo: {
-    x: 88, y: 4, width: 9, height: 12,
-    opacity: 100, fontSize: 18,
-    bg: "#101820", color: "#ffffff", visible: true
-  },
-  commentators: {
-    x: 3, y: 84, width: 30, height: 8,
-    opacity: 100, fontSize: 16,
-    bg: "#101820", color: "#ffffff", visible: true
-  },
-  ticker: {
-    x: 0, y: 94, width: 100, height: 6,
-    opacity: 100, fontSize: 16,
-    bg: "#101820", color: "#ffffff", visible: true
-  },
-  sponsor: {
-    x: 78, y: 78, width: 19, height: 14,
-    opacity: 100, fontSize: 16,
-    bg: "#101820", color: "#ffffff", visible: true
-  },
-  alert: {
-    x: 30, y: 35, width: 40, height: 13,
-    opacity: 100, fontSize: 28,
-    bg: "#d71920", color: "#ffffff", visible: true
-  },
-  stats: {
-    x: 75, y: 5, width: 22, height: 25,
-    opacity: 100, fontSize: 16,
-    bg: "#101820", color: "#ffffff", visible: true
-  },
-  lowerThird: {
-    x: 3, y: 72, width: 55, height: 9,
-    opacity: 100, fontSize: 20,
-    bg: "#101820", color: "#ffffff", visible: true
-  }
+  scoreboard: { x: 3, y: 4, width: 48, height: 15, opacity: 100, fontSize: 24, bgColor: "#101820", textColor: "#ffffff", visible: true },
+  teamAEvents: { x: 3, y: 21, width: 25, height: 6, opacity: 100, fontSize: 16, bgColor: "#101820", textColor: "#ffffff", visible: true },
+  teamBEvents: { x: 28, y: 21, width: 25, height: 6, opacity: 100, fontSize: 16, bgColor: "#101820", textColor: "#ffffff", visible: true },
+  vsdLogo: { x: 88, y: 3, width: 9, height: 12, opacity: 100, fontSize: 18, bgColor: "#101820", textColor: "#ffffff", visible: true },
+  commentators: { x: 3, y: 84, width: 35, height: 8, opacity: 100, fontSize: 16, bgColor: "#101820", textColor: "#ffffff", visible: true },
+  ticker: { x: 0, y: 94, width: 100, height: 6, opacity: 100, fontSize: 17, bgColor: "#101820", textColor: "#ffffff", visible: true },
+  sponsor: { x: 78, y: 82, width: 19, height: 12, opacity: 100, fontSize: 16, bgColor: "#101820", textColor: "#ffffff", visible: true },
+  alert: { x: 30, y: 36, width: 40, height: 12, opacity: 100, fontSize: 28, bgColor: "#c62828", textColor: "#ffffff", visible: true },
+  stats: { x: 77, y: 25, width: 20, height: 25, opacity: 100, fontSize: 16, bgColor: "#101820", textColor: "#ffffff", visible: true },
+  lowerThird: { x: 20, y: 75, width: 60, height: 9, opacity: 100, fontSize: 22, bgColor: "#101820", textColor: "#ffffff", visible: true }
 };
 
-const GRAPHICS = [
-  ["scoreboard", "Main Scoreboard"],
-  ["teamAEvents", "Team A Events"],
-  ["teamBEvents", "Team B Events"],
-  ["vsdLogo", "VSD Logo"],
-  ["commentators", "Commentators"],
-  ["ticker", "Scrolling Ticker"],
-  ["sponsor", "Sponsor"],
-  ["alert", "Event Alert"],
-  ["stats", "Match Statistics"],
-  ["lowerThird", "Lower Third"]
-];
-
-const DEFAULT_SETTINGS = {
-  sport: "football",
-  tournament: "",
-  matchTitle: "",
-  venue: "",
-  period: "1st Half",
-  timer: 0,
-  timerState: {
-    running: false,
-    baseSeconds: 0,
-    startedAt: null
+const DEFAULT_STATE = {
+  settings: {
+    sport: "football",
+    tournament: "",
+    matchTitle: "",
+    venue: "",
+    period: "1st Half",
+    timer: 0,
+    timerState: {
+      running: false,
+      baseSeconds: 0,
+      startedAt: 0
+    },
+    graphicsEnabled: true,
+    teamA: {
+      name: "TEAM A",
+      score: 0,
+      color: "#e53935",
+      logo: ""
+    },
+    teamB: {
+      name: "TEAM B",
+      score: 0,
+      color: "#1565c0",
+      logo: ""
+    },
+    vsdLogoUrl: "",
+    tournamentLogoUrl: "",
+    commentator1: "",
+    commentator2: "",
+    ticker: "",
+    sponsor: "",
+    sponsorLogoUrl: "",
+    lowerThird: "",
+    alert: "",
+    alertUntil: 0
   },
-  graphicsEnabled: true,
-  teamA: {
-    name: "TEAM A",
-    score: 0,
-    color: "#e53935",
-    logo: ""
-  },
-  teamB: {
-    name: "TEAM B",
-    score: 0,
-    color: "#1565c0",
-    logo: ""
-  },
-  vsdLogoUrl: "",
-  tournamentLogoUrl: "",
-  commentator1: "",
-  commentator2: "",
-  ticker: "",
-  sponsor: "",
-  sponsorLogoUrl: "",
-  lowerThird: "",
-  alert: "",
-  alertUntil: 0
+  sportData: {},
+  events: {},
+  layout: DEFAULT_LAYOUT
 };
 
-const DEFAULT_SPORT_DATA = {
-  football: {
-    half: "1st Half",
-    yellowA: 0,
-    redA: 0,
-    yellowB: 0,
-    redB: 0
-  },
-  cricket: {
-    format: "T20",
-    innings: 1,
-    battingTeam: "A",
-    runs: 0,
-    wickets: 0,
-    legalBalls: 0,
-    oversLimit: 20,
-    extras: 0,
-    wides: 0,
-    noBalls: 0,
-    byes: 0,
-    legByes: 0,
-    fours: 0,
-    sixes: 0,
-    target: 0,
-    striker: "",
-    nonStriker: "",
-    bowler: "",
-    recentBalls: []
-  },
-  kabaddi: {
-    raidTimer: 30,
-    raidPointsA: 0,
-    raidPointsB: 0,
-    tacklePointsA: 0,
-    tacklePointsB: 0,
-    bonusA: 0,
-    bonusB: 0,
-    allOutA: 0,
-    allOutB: 0
-  },
-  volleyball: {
-    setsA: 0,
-    setsB: 0,
-    pointsA: 0,
-    pointsB: 0,
-    currentSet: 1,
-    serving: "A"
-  },
-  basketball: {
-    quarter: 1,
-    foulsA: 0,
-    foulsB: 0,
-    shotClock: 24
-  },
-  badminton: {
-    game: 1,
-    serving: "A"
-  },
-  hockey: {
-    period: 1,
-    penaltyA: 0,
-    penaltyB: 0
-  },
-  esports: {
-    round: 1,
-    map: "",
-    status: "LIVE"
-  },
-  general: {
-    round: "",
-    status: "LIVE"
-  },
-  custom: {
-    label1: "DETAIL 1",
-    value1: "",
-    label2: "DETAIL 2",
-    value2: ""
+let state = structuredClone(DEFAULT_STATE);
+let currentUser = null;
+let currentMatchId = null;
+let firebaseUnsubscribe = null;
+let timerInterval = null;
+let lastSnapshot = null;
+let undoSnapshot = null;
+let isFirstLoad = true;
+
+/* =========================================
+   HELPERS
+========================================= */
+
+function showMessage(message, type = "info") {
+  const status = $("connectionStatus");
+
+  if (status) {
+    status.textContent = message;
+    status.className = "connection-status";
+
+    if (type === "success") status.classList.add("connected");
+    if (type === "error") status.classList.add("error");
   }
-};
 
-const clone = value => JSON.parse(JSON.stringify(value));
-
-function defaultState() {
-  return {
-    settings: clone(DEFAULT_SETTINGS),
-    sportData: clone(DEFAULT_SPORT_DATA),
-    events: {},
-    updatedAt: Date.now()
-  };
-}
-
-function currentData() {
-  return current || defaultState();
-}
-
-function settings() {
-  return currentData().settings || clone(DEFAULT_SETTINGS);
-}
-
-function sportData() {
-  const sport = settings().sport || "football";
-  return currentData().sportData?.[sport] ||
-    clone(DEFAULT_SPORT_DATA[sport] || {});
-}
-
-function path(name = "") {
-  return name
-    ? `current/${name}`
-    : "current";
-}
-
-function status(message, type = "") {
-  const el = $("connectionStatus");
-  if (el) {
-    el.textContent = message;
-    el.className = "connection-status " + type;
+  const loginMessage = $("loginMessage");
+  if (loginMessage && !currentUser) {
+    loginMessage.textContent = message;
   }
 }
 
-function loginMessage(message) {
-  const el = $("loginMessage");
-  if (el) el.textContent = message;
-}
-
-function notify(message) {
-  const el = $("connectionStatus");
-  if (!el) return;
-  el.textContent = message;
-  el.className = "connection-status connected";
-  setTimeout(() => {
-    if (el.textContent === message) {
-      el.textContent = "Firebase Connected";
-    }
-  }, 2500);
-}
-
-async function save(name, value) {
-  if (!auth.currentUser) {
-    throw new Error("Please login first.");
-  }
-
-  await set(
-    (await import("https://www.gstatic.com/firebasejs/11.1.0/firebase-database.js"))
-      .ref(db, `vsd_broadcast_v2/${name}`),
-    value
-  );
-}
-
-async function updateAt(name, value) {
-  if (!auth.currentUser) {
-    throw new Error("Please login first.");
-  }
-
-  const firebaseModule = await import(
-    "https://www.gstatic.com/firebasejs/11.1.0/firebase-database.js"
-  );
-
-  await update(
-    firebaseModule.ref(db, `vsd_broadcast_v2/${name}`),
-    value
-  );
-}
-
-async function removeAt(name) {
-  if (!auth.currentUser) {
-    throw new Error("Please login first.");
-  }
-
-  const firebaseModule = await import(
-    "https://www.gstatic.com/firebasejs/11.1.0/firebase-database.js"
-  );
-
-  await remove(
-    firebaseModule.ref(db, `vsd_broadcast_v2/${name}`)
-  );
-}
-
-function fieldValue(id) {
-  return $(id)?.value?.trim() ?? "";
-}
-
-function setValue(id, value) {
-  const el = $(id);
-  if (!el || document.activeElement === el) return;
-  el.value = value ?? "";
-}
-
-function safeImage(id, url) {
-  const img = $(id);
-  if (!img) return;
-
-  if (url && /^https:\/\//i.test(url)) {
-    img.src = url;
-    img.style.display = "block";
-    img.onerror = () => {
-      img.style.display = "none";
-    };
-  } else {
-    img.removeAttribute("src");
-    img.style.display = "none";
-  }
+function cleanNumber(value, fallback = 0) {
+  const number = Number(value);
+  return Number.isFinite(number) ? number : fallback;
 }
 
 function escapeHTML(value) {
@@ -352,60 +133,137 @@ function escapeHTML(value) {
   })[char]);
 }
 
-function getTimerSeconds() {
-  const timer = settings().timerState || {};
+function currentSeconds() {
+  const timer = state.settings.timerState || {};
+  const base = cleanNumber(timer.baseSeconds, state.settings.timer || 0);
+
   if (timer.running && timer.startedAt) {
-    return Math.max(
-      0,
-      Number(timer.baseSeconds || 0) +
-      Math.floor((Date.now() - timer.startedAt) / 1000)
-    );
+    return base + Math.max(0, Math.floor((Date.now() - timer.startedAt) / 1000));
   }
-  return Number(timer.baseSeconds ?? settings().timer ?? 0);
+
+  return base;
 }
 
-function formatTime(seconds) {
+function formatClock(seconds) {
   const total = Math.max(0, Math.floor(seconds));
-  const minutes = Math.floor(total / 60);
+  const mins = Math.floor(total / 60);
   const secs = total % 60;
-  return `${String(minutes).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+
+  return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
 }
 
-function renderTimer() {
-  const el = $("timerDisplay");
-  if (el) el.textContent = formatTime(getTimerSeconds());
+function getSportData(sport = state.settings.sport) {
+  if (!state.sportData) state.sportData = {};
+  if (!state.sportData[sport]) state.sportData[sport] = {};
+  return state.sportData[sport];
 }
 
-function populateForm() {
-  const s = settings();
+function currentLayout() {
+  return state.layout || DEFAULT_LAYOUT;
+}
 
-  setValue("sportSelect", s.sport);
-  setValue("tournamentName", s.tournament);
-  setValue("matchTitle", s.matchTitle);
-  setValue("venue", s.venue);
-  setValue("matchPeriod", s.period);
+function safeImage(id, url) {
+  const image = $(id);
+  if (!image) return;
 
-  setValue("teamAName", s.teamA?.name);
-  setValue("teamAColor", s.teamA?.color || "#e53935");
-  setValue("teamALogo", s.teamA?.logo);
+  if (url && /^https?:\/\//i.test(url)) {
+    image.src = url;
+    image.style.display = "block";
+    image.onerror = () => {
+      image.style.display = "none";
+    };
+  } else {
+    image.removeAttribute("src");
+    image.style.display = "none";
+  }
+}
 
-  setValue("teamBName", s.teamB?.name);
-  setValue("teamBColor", s.teamB?.color || "#1565c0");
-  setValue("teamBLogo", s.teamB?.logo);
+function setInputValue(id, value) {
+  const element = $(id);
+  if (!element || document.activeElement === element) return;
 
-  setValue("vsdLogoUrl", s.vsdLogoUrl);
-  setValue("tournamentLogoUrl", s.tournamentLogoUrl);
+  element.value = value ?? "";
+}
 
-  setValue("commentator1", s.commentator1);
-  setValue("commentator2", s.commentator2);
-  setValue("tickerText", s.ticker);
-  setValue("sponsorName", s.sponsor);
-  setValue("sponsorLogoUrl", s.sponsorLogoUrl);
-  setValue("lowerThirdText", s.lowerThird);
-  setValue("eventAlertText", s.alert);
+function getSettings() {
+  return state.settings || DEFAULT_STATE.settings;
+}
 
-  const master = $("masterGraphics");
-  if (master) master.checked = s.graphicsEnabled !== false;
+async function save(path, value) {
+  if (!currentUser) throw new Error("Please login first.");
+
+  await set(ref(getBroadcastDatabase(), path), value);
+}
+
+async function updateAt(path, value) {
+  if (!currentUser) throw new Error("Please login first.");
+
+  await update(ref(getBroadcastDatabase(), path), value);
+}
+
+async function saveCurrent() {
+  await save(CURRENT, state);
+}
+
+function rememberUndo() {
+  undoSnapshot = structuredClone(state);
+}
+
+function getTeam(team) {
+  return team === "B" ? state.settings.teamB : state.settings.teamA;
+}
+
+function setTeamScore(team, score) {
+  const key = team === "B" ? "teamB" : "teamA";
+  state.settings[key].score = Math.max(0, cleanNumber(score));
+}
+
+/* =========================================
+   FORM RENDERING
+========================================= */
+
+function renderForm() {
+  const s = getSettings();
+
+  setInputValue("sportSelect", s.sport);
+  setInputValue("tournamentName", s.tournament);
+  setInputValue("matchTitle", s.matchTitle);
+  setInputValue("venue", s.venue);
+  setInputValue("matchPeriod", s.period);
+
+  setInputValue("teamAName", s.teamA?.name);
+  setInputValue("teamAColor", s.teamA?.color || "#e53935");
+  setInputValue("teamALogo", s.teamA?.logo);
+
+  setInputValue("teamBName", s.teamB?.name);
+  setInputValue("teamBColor", s.teamB?.color || "#1565c0");
+  setInputValue("teamBLogo", s.teamB?.logo);
+
+  setInputValue("vsdLogoUrl", s.vsdLogoUrl);
+  setInputValue("tournamentLogoUrl", s.tournamentLogoUrl);
+
+  setInputValue("commentator1", s.commentator1);
+  setInputValue("commentator2", s.commentator2);
+  setInputValue("tickerText", s.ticker);
+  setInputValue("sponsorName", s.sponsor);
+  setInputValue("sponsorLogoUrl", s.sponsorLogoUrl);
+  setInputValue("lowerThirdText", s.lowerThird);
+  setInputValue("eventAlertText", s.alert);
+
+  setInputValue("scoreADisplay", s.teamA?.score ?? 0);
+  setInputValue("scoreBDisplay", s.teamB?.score ?? 0);
+
+  if ($("scoreTeamAName")) {
+    $("scoreTeamAName").textContent = s.teamA?.name || "TEAM A";
+  }
+
+  if ($("scoreTeamBName")) {
+    $("scoreTeamBName").textContent = s.teamB?.name || "TEAM B";
+  }
+
+  if ($("matchId")) {
+    $("matchId").value = currentMatchId || "";
+  }
 
   safeImage("teamAPreview", s.teamA?.logo);
   safeImage("teamBPreview", s.teamB?.logo);
@@ -413,169 +271,282 @@ function populateForm() {
   safeImage("tournamentLogoPreview", s.tournamentLogoUrl);
   safeImage("sponsorLogoPreview", s.sponsorLogoUrl);
 
-  const id = $("matchId");
-  if (id) id.value = currentMatchId || "Current Match";
-
-  const nameA = $("scoreTeamAName");
-  const nameB = $("scoreTeamBName");
-  if (nameA) nameA.textContent = s.teamA?.name || "TEAM A";
-  if (nameB) nameB.textContent = s.teamB?.name || "TEAM B";
-
-  const scoreA = $("scoreADisplay");
-  const scoreB = $("scoreBDisplay");
-  if (scoreA) scoreA.textContent = s.teamA?.score ?? 0;
-  if (scoreB) scoreB.textContent = s.teamB?.score ?? 0;
+  if ($("masterGraphics")) {
+    $("masterGraphics").checked = s.graphicsEnabled !== false;
+  }
 
   renderTimer();
 }
 
-function render() {
-  populateForm();
-  renderSportFields();
-  renderEvents();
-  renderGraphics();
-  renderMatches();
+function readMatchForm() {
+  const s = state.settings;
+
+  s.sport = $("sportSelect")?.value || "football";
+  s.tournament = $("tournamentName")?.value.trim() || "";
+  s.matchTitle = $("matchTitle")?.value.trim() || "";
+  s.venue = $("venue")?.value.trim() || "";
+  s.period = $("matchPeriod")?.value.trim() || "";
+
+  s.teamA.name = $("teamAName")?.value.trim() || "TEAM A";
+  s.teamA.color = $("teamAColor")?.value || "#e53935";
+  s.teamA.logo = $("teamALogo")?.value.trim() || "";
+
+  s.teamB.name = $("teamBName")?.value.trim() || "TEAM B";
+  s.teamB.color = $("teamBColor")?.value || "#1565c0";
+  s.teamB.logo = $("teamBLogo")?.value.trim() || "";
+
+  s.vsdLogoUrl = $("vsdLogoUrl")?.value.trim() || "";
+  s.tournamentLogoUrl = $("tournamentLogoUrl")?.value.trim() || "";
 }
 
 async function saveMatchSettings() {
-  const old = settings();
+  try {
+    rememberUndo();
+    readMatchForm();
 
-  const next = {
-    ...old,
-    sport: fieldValue("sportSelect") || "football",
-    tournament: fieldValue("tournamentName"),
-    matchTitle: fieldValue("matchTitle"),
-    venue: fieldValue("venue"),
-    period: fieldValue("matchPeriod"),
-    teamA: {
-      ...old.teamA,
-      name: fieldValue("teamAName") || "TEAM A",
-      color: fieldValue("teamAColor") || "#e53935",
-      logo: fieldValue("teamALogo")
-    },
-    teamB: {
-      ...old.teamB,
-      name: fieldValue("teamBName") || "TEAM B",
-      color: fieldValue("teamBColor") || "#1565c0",
-      logo: fieldValue("teamBLogo")
-    },
-    vsdLogoUrl: fieldValue("vsdLogoUrl"),
-    tournamentLogoUrl: fieldValue("tournamentLogoUrl")
-  };
+    await save(`${CURRENT}/settings`, state.settings);
 
-  const sport = next.sport;
-  const data = currentData();
-
-  if (!data.sportData) data.sportData = {};
-  if (!data.sportData[sport]) {
-    data.sportData[sport] = clone(DEFAULT_SPORT_DATA[sport] || {});
-  }
-
-  await save("current", {
-    ...data,
-    settings: next,
-    updatedAt: Date.now()
-  });
-
-  if (!currentMatchId) {
-    currentMatchId = push(
-      (await import("https://www.gstatic.com/firebasejs/11.1.0/firebase-database.js"))
-        .ref(db, "vsd_broadcast_v2/matches")
-    ).key;
-  }
-
-  await save(`matches/${currentMatchId}`, {
-    info: {
-      id: currentMatchId,
-      title: next.matchTitle,
-      tournament: next.tournament,
-      sport: next.sport,
-      teamA: next.teamA.name,
-      teamB: next.teamB.name,
-      savedAt: Date.now()
-    },
-    state: {
-      ...data,
-      settings: next,
-      updatedAt: Date.now()
+    if (!currentMatchId) {
+      currentMatchId = push(ref(getBroadcastDatabase(), MATCHES)).key;
     }
-  });
 
-  await save("currentMatchId", currentMatchId);
-  notify("Match settings saved");
+    await updateAt(`${MATCHES}/${currentMatchId}`, {
+      info: {
+        title: state.settings.matchTitle,
+        tournament: state.settings.tournament,
+        sport: state.settings.sport,
+        teamA: state.settings.teamA.name,
+        teamB: state.settings.teamB.name,
+        updatedAt: Date.now()
+      },
+      state: state
+    });
+
+    render();
+    showMessage("Match settings saved", "success");
+  } catch (error) {
+    showMessage(error.message, "error");
+  }
 }
 
-async function changeScore(team, amount) {
-  const s = settings();
-  const key = team === "A" ? "teamA" : "teamB";
-  const updated = {
-    ...s,
-    [key]: {
-      ...s[key],
-      score: Math.max(0, Number(s[key]?.score || 0) + amount)
-    }
-  };
+/* =========================================
+   SCORE CONTROL
+========================================= */
 
-  await updateAt("current/settings", updated);
+async function changeScore(team, amount) {
+  try {
+    rememberUndo();
+
+    const current = getTeam(team).score || 0;
+    setTeamScore(team, current + amount);
+
+    await save(`${SETTINGS}/team${team}/score`, getTeam(team).score);
+
+    render();
+    showMessage("Score updated", "success");
+  } catch (error) {
+    showMessage(error.message, "error");
+  }
+}
+
+/* =========================================
+   TIMER ENGINE
+========================================= */
+
+function renderTimer() {
+  if ($("timerDisplay")) {
+    $("timerDisplay").textContent = formatClock(currentSeconds());
+  }
 }
 
 async function startTimer() {
-  const timer = settings().timerState || {};
-  if (timer.running) return;
+  try {
+    const timer = state.settings.timerState || {};
 
-  await updateAt("current/settings/timerState", {
-    running: true,
-    baseSeconds: getTimerSeconds(),
-    startedAt: Date.now()
-  });
+    if (timer.running) return;
 
-  notify("Timer started");
+    const baseSeconds = currentSeconds();
+
+    state.settings.timerState = {
+      running: true,
+      baseSeconds,
+      startedAt: Date.now()
+    };
+
+    await save(`${SETTINGS}/timerState`, state.settings.timerState);
+
+    showMessage("Timer started", "success");
+    renderTimer();
+  } catch (error) {
+    showMessage(error.message, "error");
+  }
 }
 
 async function pauseTimer() {
-  const seconds = getTimerSeconds();
+  try {
+    const seconds = currentSeconds();
 
-  await updateAt("current/settings", {
-    ...settings(),
-    timer: seconds,
-    timerState: {
+    state.settings.timerState = {
       running: false,
       baseSeconds: seconds,
-      startedAt: null
-    }
-  });
+      startedAt: 0
+    };
 
-  notify("Timer paused");
+    state.settings.timer = seconds;
+
+    await updateAt(SETTINGS, {
+      timer: seconds,
+      timerState: state.settings.timerState
+    });
+
+    showMessage("Timer paused", "success");
+    renderTimer();
+  } catch (error) {
+    showMessage(error.message, "error");
+  }
 }
 
 async function resetTimer() {
-  await updateAt("current/settings", {
-    ...settings(),
-    timer: 0,
-    timerState: {
+  try {
+    state.settings.timer = 0;
+    state.settings.timerState = {
       running: false,
       baseSeconds: 0,
-      startedAt: null
-    }
-  });
+      startedAt: 0
+    };
 
-  notify("Timer reset");
+    await updateAt(SETTINGS, {
+      timer: 0,
+      timerState: state.settings.timerState
+    });
+
+    renderTimer();
+    showMessage("Timer reset", "success");
+  } catch (error) {
+    showMessage(error.message, "error");
+  }
+}
+
+/* =========================================
+   SPORT CONTROLS
+========================================= */
+
+const SPORT_LABELS = {
+  football: "FOOTBALL MATCH CONTROL",
+  cricket: "CRICKET MATCH CONTROL",
+  kabaddi: "KABADDI MATCH CONTROL",
+  volleyball: "VOLLEYBALL MATCH CONTROL",
+  basketball: "BASKETBALL MATCH CONTROL",
+  badminton: "BADMINTON MATCH CONTROL",
+  hockey: "HOCKEY MATCH CONTROL",
+  esports: "ESPORTS MATCH CONTROL",
+  general: "GENERAL EVENT CONTROL",
+  custom: "CUSTOM SCORE CONTROL"
+};
+
+function actionButton(label, action, css = "sport-action") {
+  return `<button type="button" class="${css}" data-sport-action="${action}">${label}</button>`;
 }
 
 function renderSportFields() {
-  const box = $("sportControls");
-  if (!box) return;
+  const container = $("sportControls");
+  if (!container) return;
 
-  const sport = settings().sport || "football";
-  const d = sportData();
+  const sport = state.settings.sport;
+  const data = getSportData(sport);
 
-  if (sport === "football") {
-    box.innerHTML = `
-      <h3>⚽ FOOTBALL CONTROLS</h3>
+  let html = `<h3>${SPORT_LABELS[sport] || "SPORT CONTROL"}</h3>`;
+
+  if (sport === "cricket") {
+    html += `
       <div class="form-grid">
         <div>
-          <label>Match Half</label>
-          <select id="footballHalf">
+          <label>Batting Team</label>
+          <select id="cricketBattingTeam">
+            <option value="A" ${data.battingTeam !== "B" ? "selected" : ""}>Team A</option>
+            <option value="B" ${data.battingTeam === "B" ? "selected" : ""}>Team B</option>
+          </select>
+        </div>
+        <div>
+          <label>Format</label>
+          <select id="cricketFormat">
+            ${["T10","T20","ODI","TEST"].map(x =>
+              `<option value="${x}" ${(data.format || "T20") === x ? "selected" : ""}>${x}</option>`
+            ).join("")}
+          </select>
+        </div>
+        <div>
+          <label>Innings</label>
+          <input id="cricketInnings" type="number" min="1" value="${data.innings || 1}">
+        </div>
+        <div>
+          <label>Overs Limit</label>
+          <input id="cricketOversLimit" type="number" min="1" value="${data.oversLimit || 20}">
+        </div>
+        <div>
+          <label>Target</label>
+          <input id="cricketTarget" type="number" min="0" value="${data.target || 0}">
+        </div>
+        <div>
+          <label>Striker</label>
+          <input id="cricketStriker" value="${escapeHTML(data.striker || "")}" placeholder="Batsman">
+        </div>
+        <div>
+          <label>Non-striker</label>
+          <input id="cricketNonStriker" value="${escapeHTML(data.nonStriker || "")}" placeholder="Batsman">
+        </div>
+        <div>
+          <label>Bowler</label>
+          <input id="cricketBowler" value="${escapeHTML(data.bowler || "")}" placeholder="Bowler">
+        </div>
+      </div>
+
+      <div class="cricket-score-summary">
+        <h3>INNINGS SCORE</h3>
+        <strong>${data.runs || 0}/${data.wickets || 0}</strong>
+        <p>Overs: ${Math.floor((data.legalBalls || 0) / 6)}.${(data.legalBalls || 0) % 6}</p>
+        <p>Extras: ${data.extras || 0} | 4s: ${data.fours || 0} | 6s: ${data.sixes || 0}</p>
+        <p>CRR: ${getCRR(data).toFixed(2)} | RRR: ${getRRR(data).toFixed(2)}</p>
+      </div>
+
+      <label>RUNS</label>
+      <div class="button-row">
+        ${actionButton("+1","cricket-1","positive-action")}
+        ${actionButton("+2","cricket-2","positive-action")}
+        ${actionButton("+3","cricket-3","positive-action")}
+        ${actionButton("FOUR","cricket-4","positive-action")}
+        ${actionButton("SIX","cricket-6","positive-action")}
+      </div>
+
+      <label>EXTRAS & WICKET</label>
+      <div class="button-row">
+        ${actionButton("WIDE","cricket-wide")}
+        ${actionButton("NO BALL","cricket-noball")}
+        ${actionButton("BYE","cricket-bye")}
+        ${actionButton("LEG BYE","cricket-legbye")}
+        ${actionButton("WICKET","cricket-wicket","negative-action")}
+      </div>
+
+      <div class="button-row">
+        ${actionButton("CHANGE STRIKE","cricket-strike")}
+        ${actionButton("UNDO BALL","cricket-undo","negative-action")}
+        ${actionButton("NEW INNINGS","cricket-innings")}
+      </div>
+    `;
+  } else if (sport === "football") {
+    html += `
+      <div class="button-row">
+        ${actionButton("GOAL TEAM A","football-goal-A","positive-action")}
+        ${actionButton("GOAL TEAM B","football-goal-B","positive-action")}
+        ${actionButton("YELLOW A","football-yellow-A")}
+        ${actionButton("YELLOW B","football-yellow-B")}
+        ${actionButton("RED A","football-red-A","negative-action")}
+        ${actionButton("RED B","football-red-B","negative-action")}
+      </div>
+      <div class="form-grid">
+        <div>
+          <label>Half / Period</label>
+          <select id="footballPeriod">
             <option>1st Half</option>
             <option>Half Time</option>
             <option>2nd Half</option>
@@ -585,1064 +556,1282 @@ function renderSportFields() {
           </select>
         </div>
       </div>
-      <div class="button-row">
-        <button class="positive-action" data-action="goalA">TEAM A GOAL +1</button>
-        <button class="positive-action" data-action="goalB">TEAM B GOAL +1</button>
-        <button data-action="yellowA">A YELLOW CARD</button>
-        <button data-action="yellowB">B YELLOW CARD</button>
-        <button class="negative-action" data-action="redA">A RED CARD</button>
-        <button class="negative-action" data-action="redB">B RED CARD</button>
-        <button data-action="subA">A SUBSTITUTION</button>
-        <button data-action="subB">B SUBSTITUTION</button>
-      </div>
-      <p>A: Yellow ${d.yellowA || 0} · Red ${d.redA || 0}</p>
-      <p>B: Yellow ${d.yellowB || 0} · Red ${d.redB || 0}</p>
+      <p>Yellow cards: A ${data.yellowA || 0} / B ${data.yellowB || 0}</p>
+      <p>Red cards: A ${data.redA || 0} / B ${data.redB || 0}</p>
     `;
-    $("footballHalf").value = d.half || "1st Half";
-  }
-
-  else if (sport === "cricket") {
-    box.innerHTML = `
-      <h3>🏏 CRICKET SCORE CONTROL</h3>
+  } else if (sport === "kabaddi") {
+    html += `
+      <div class="button-row">
+        ${actionButton("RAID POINT A","kabaddi-raid-A","positive-action")}
+        ${actionButton("RAID POINT B","kabaddi-raid-B","positive-action")}
+        ${actionButton("TACKLE A","kabaddi-tackle-A")}
+        ${actionButton("TACKLE B","kabaddi-tackle-B")}
+        ${actionButton("BONUS A","kabaddi-bonus-A")}
+        ${actionButton("BONUS B","kabaddi-bonus-B")}
+        ${actionButton("ALL OUT A","kabaddi-allout-A")}
+        ${actionButton("ALL OUT B","kabaddi-allout-B")}
+      </div>
+      <p>Raid points: A ${data.raidA || 0} / B ${data.raidB || 0}</p>
+      <p>Bonus: A ${data.bonusA || 0} / B ${data.bonusB || 0}</p>
+    `;
+  } else if (sport === "volleyball") {
+    html += `
+      <div class="button-row">
+        ${actionButton("POINT A","volleyball-point-A","positive-action")}
+        ${actionButton("POINT B","volleyball-point-B","positive-action")}
+        ${actionButton("SET A","volleyball-set-A")}
+        ${actionButton("SET B","volleyball-set-B")}
+        ${actionButton("SWITCH SERVE","volleyball-serve")}
+      </div>
+      <p>Sets: A ${data.setsA || 0} / B ${data.setsB || 0}</p>
+      <p>Points: A ${data.pointsA || 0} / B ${data.pointsB || 0}</p>
+      <p>Serving: ${data.serve || "A"}</p>
+    `;
+  } else if (sport === "basketball") {
+    html += `
+      <div class="button-row">
+        ${actionButton("+2 A","basketball-2-A","positive-action")}
+        ${actionButton("+3 A","basketball-3-A","positive-action")}
+        ${actionButton("FREE THROW A","basketball-1-A")}
+        ${actionButton("+2 B","basketball-2-B","positive-action")}
+        ${actionButton("+3 B","basketball-3-B","positive-action")}
+        ${actionButton("FREE THROW B","basketball-1-B")}
+      </div>
       <div class="form-grid">
         <div>
-          <label>Format</label>
-          <select id="cricketFormat">
-            <option>T10</option>
-            <option>T20</option>
-            <option>ODI</option>
-            <option>Test</option>
+          <label>Quarter</label>
+          <select id="basketballQuarter">
+            <option>Q1</option><option>Q2</option>
+            <option>Q3</option><option>Q4</option>
+            <option>OT</option>
           </select>
         </div>
         <div>
-          <label>Batting Team</label>
-          <select id="battingTeam">
-            <option value="A">Team A</option>
-            <option value="B">Team B</option>
+          <label>Shot Clock (seconds)</label>
+          <input id="basketballShotClock" type="number" min="0" value="${data.shotClock || 24}">
+        </div>
+      </div>
+      <p>Fouls: A ${data.foulsA || 0} / B ${data.foulsB || 0}</p>
+    `;
+  } else if (sport === "badminton") {
+    html += `
+      <div class="button-row">
+        ${actionButton("POINT A","badminton-point-A","positive-action")}
+        ${actionButton("POINT B","badminton-point-B","positive-action")}
+        ${actionButton("GAME A","badminton-game-A")}
+        ${actionButton("GAME B","badminton-game-B")}
+        ${actionButton("SWITCH SERVE","badminton-serve")}
+      </div>
+      <p>Games: A ${data.gamesA || 0} / B ${data.gamesB || 0}</p>
+      <p>Serving: ${data.serve || "A"}</p>
+    `;
+  } else if (sport === "hockey") {
+    html += `
+      <div class="button-row">
+        ${actionButton("GOAL A","hockey-goal-A","positive-action")}
+        ${actionButton("GOAL B","hockey-goal-B","positive-action")}
+        ${actionButton("PENALTY A","hockey-penalty-A")}
+        ${actionButton("PENALTY B","hockey-penalty-B")}
+      </div>
+      <div class="form-grid">
+        <div>
+          <label>Period</label>
+          <select id="hockeyPeriod">
+            <option>P1</option><option>P2</option>
+            <option>P3</option><option>OT</option>
+            <option>SO</option>
           </select>
         </div>
         <div>
-          <label>Innings</label>
-          <select id="cricketInnings">
-            <option value="1">1st Innings</option>
-            <option value="2">2nd Innings</option>
-            <option value="3">3rd Innings</option>
-            <option value="4">4th Innings</option>
-          </select>
+          <label>Penalty Clock</label>
+          <input id="hockeyPenaltyClock" type="number" min="0" value="${data.penaltyClock || 0}">
         </div>
-        <div>
-          <label>Overs Limit</label>
-          <input id="oversLimit" type="number" min="1" value="${Number(d.oversLimit || 20)}">
-        </div>
-        <div>
-          <label>Target</label>
-          <input id="cricketTarget" type="number" min="0" value="${Number(d.target || 0)}">
-        </div>
-        <div>
-          <label>Striker</label>
-          <input id="cricketStriker" value="${escapeHTML(d.striker || "")}" placeholder="Batsman">
-        </div>
-        <div>
-          <label>Non-Striker</label>
-          <input id="cricketNonStriker" value="${escapeHTML(d.nonStriker || "")}" placeholder="Batsman">
-        </div>
-        <div>
-          <label>Bowler</label>
-          <input id="cricketBowler" value="${escapeHTML(d.bowler || "")}" placeholder="Bowler">
-        </div>
-      </div>
-
-      <div class="cricket-summary">
-        <strong id="cricketScoreSummary">
-          ${Number(d.runs || 0)}/${Number(d.wickets || 0)}
-        </strong>
-        <span id="cricketOversSummary">
-          ${Math.floor(Number(d.legalBalls || 0) / 6)}.${Number(d.legalBalls || 0) % 6} Overs
-        </span>
-      </div>
-
-      <div class="button-row">
-        <button class="positive-action" data-action="cr1">+1 RUN</button>
-        <button class="positive-action" data-action="cr2">+2 RUNS</button>
-        <button class="positive-action" data-action="cr3">+3 RUNS</button>
-        <button class="positive-action" data-action="cr4">FOUR</button>
-        <button class="positive-action" data-action="cr6">SIX</button>
-        <button data-action="crWide">WIDE</button>
-        <button data-action="crNoBall">NO BALL</button>
-        <button data-action="crBye">BYE</button>
-        <button data-action="crLegBye">LEG BYE</button>
-        <button class="negative-action" data-action="crWicket">WICKET</button>
-        <button data-action="crDot">DOT BALL</button>
-      </div>
-
-      <div class="cricket-summary">
-        <p>Extras: ${Number(d.extras || 0)}</p>
-        <p>Wides: ${Number(d.wides || 0)} · No Balls: ${Number(d.noBalls || 0)}</p>
-        <p>Fours: ${Number(d.fours || 0)} · Sixes: ${Number(d.sixes || 0)}</p>
-        <p>Target: ${Number(d.target || 0)}</p>
-      </div>
-
-      <div class="button-row">
-        <button data-action="crSavePlayers">SAVE PLAYERS / INNINGS</button>
-        <button data-action="crNewInnings">NEXT INNINGS</button>
       </div>
     `;
-    $("cricketFormat").value = d.format || "T20";
-    $("battingTeam").value = d.battingTeam || "A";
-    $("cricketInnings").value = String(d.innings || 1);
-  }
-
-  else if (sport === "kabaddi") {
-    box.innerHTML = `
-      <h3>🤼 KABADDI CONTROLS</h3>
+  } else if (sport === "esports") {
+    html += `
       <div class="form-grid">
-        <div>
-          <label>Raid Timer (seconds)</label>
-          <input id="raidTimerValue" type="number" value="${Number(d.raidTimer || 30)}">
-        </div>
+        <div><label>Map</label><input id="esportsMap" value="${escapeHTML(data.map || "")}"></div>
+        <div><label>Round</label><input id="esportsRound" value="${escapeHTML(data.round || "")}"></div>
+        <div><label>Status</label><input id="esportsStatus" value="${escapeHTML(data.status || "LIVE")}"></div>
       </div>
       <div class="button-row">
-        <button data-action="raidA">A RAID POINT</button>
-        <button data-action="raidB">B RAID POINT</button>
-        <button data-action="tackleA">A TACKLE POINT</button>
-        <button data-action="tackleB">B TACKLE POINT</button>
-        <button data-action="bonusA">A BONUS</button>
-        <button data-action="bonusB">B BONUS</button>
-        <button data-action="alloutA">A ALL OUT</button>
-        <button data-action="alloutB">B ALL OUT</button>
-      </div>
-      <p>A Raid: ${d.raidPointsA || 0} · B Raid: ${d.raidPointsB || 0}</p>
-      <p>A Tackle: ${d.tacklePointsA || 0} · B Tackle: ${d.tacklePointsB || 0}</p>
-    `;
-  }
-
-  else if (sport === "volleyball") {
-    box.innerHTML = `
-      <h3>🏐 VOLLEYBALL CONTROLS</h3>
-      <p>Current Set: ${d.currentSet || 1}</p>
-      <p>Sets: A ${d.setsA || 0} - ${d.setsB || 0}</p>
-      <div class="button-row">
-        <button data-action="volPointA">A POINT +1</button>
-        <button data-action="volPointB">B POINT +1</button>
-        <button data-action="volSetA">A WINS SET</button>
-        <button data-action="volSetB">B WINS SET</button>
-        <button data-action="volServeA">A SERVE</button>
-        <button data-action="volServeB">B SERVE</button>
-      </div>
-      <p>Serving: Team ${d.serving || "A"}</p>
-    `;
-  }
-
-  else if (sport === "basketball") {
-    box.innerHTML = `
-      <h3>🏀 BASKETBALL CONTROLS</h3>
-      <p>Quarter: ${d.quarter || 1} · Shot Clock: ${d.shotClock || 24}s</p>
-      <div class="button-row">
-        <button data-action="basket2A">A +2</button>
-        <button data-action="basket3A">A +3</button>
-        <button data-action="basket1A">A FREE THROW</button>
-        <button data-action="basket2B">B +2</button>
-        <button data-action="basket3B">B +3</button>
-        <button data-action="basket1B">B FREE THROW</button>
-        <button data-action="foulA">A FOUL</button>
-        <button data-action="foulB">B FOUL</button>
-        <button data-action="nextQuarter">NEXT QUARTER</button>
+        ${actionButton("ROUND A","esports-round-A","positive-action")}
+        ${actionButton("ROUND B","esports-round-B","positive-action")}
       </div>
     `;
-  }
-
-  else if (sport === "badminton") {
-    box.innerHTML = `
-      <h3>🏸 BADMINTON CONTROLS</h3>
-      <p>Game: ${d.game || 1} · Serving: Team ${d.serving || "A"}</p>
-      <div class="button-row">
-        <button data-action="badPointA">A POINT</button>
-        <button data-action="badPointB">B POINT</button>
-        <button data-action="badGameA">A WINS GAME</button>
-        <button data-action="badGameB">B WINS GAME</button>
-        <button data-action="badServeA">A SERVE</button>
-        <button data-action="badServeB">B SERVE</button>
-      </div>
-    `;
-  }
-
-  else if (sport === "hockey") {
-    box.innerHTML = `
-      <h3>🏑 HOCKEY CONTROLS</h3>
-      <p>Period: ${d.period || 1}</p>
-      <div class="button-row">
-        <button data-action="hockeyGoalA">A GOAL</button>
-        <button data-action="hockeyGoalB">B GOAL</button>
-        <button data-action="hockeyPenaltyA">A PENALTY</button>
-        <button data-action="hockeyPenaltyB">B PENALTY</button>
-        <button data-action="hockeyNextPeriod">NEXT PERIOD</button>
-      </div>
-    `;
-  }
-
-  else if (sport === "esports") {
-    box.innerHTML = `
-      <h3>🎮 ESPORTS CONTROLS</h3>
+  } else {
+    html += `
       <div class="form-grid">
-        <div>
-          <label>Map Name</label>
-          <input id="esportMap" value="${escapeHTML(d.map || "")}">
-        </div>
-        <div>
-          <label>Round</label>
-          <input id="esportRound" type="number" value="${Number(d.round || 1)}">
-        </div>
-        <div>
-          <label>Status</label>
-          <select id="esportStatus">
-            <option>LIVE</option>
-            <option>PAUSED</option>
-            <option>FINISHED</option>
-          </select>
-        </div>
+        <div><label>Round / Stage</label><input id="generalRound" value="${escapeHTML(data.round || "")}"></div>
+        <div><label>Status</label><input id="generalStatus" value="${escapeHTML(data.status || "")}"></div>
+        <div><label>Custom Label</label><input id="customLabel" value="${escapeHTML(data.label || "")}"></div>
+        <div><label>Custom Value</label><input id="customValue" value="${escapeHTML(data.value || "")}"></div>
       </div>
-      <button data-action="saveEsports">SAVE ESPORTS DETAILS</button>
-    `;
-    $("esportStatus").value = d.status || "LIVE";
-  }
-
-  else if (sport === "general" || sport === "custom") {
-    box.innerHTML = `
-      <h3>📊 ${sport.toUpperCase()} CONTROLS</h3>
-      <div class="form-grid">
-        <div>
-          <label>Round / Stage</label>
-          <input id="generalRound" value="${escapeHTML(d.round || "")}">
-        </div>
-        <div>
-          <label>Status</label>
-          <input id="generalStatus" value="${escapeHTML(d.status || "LIVE")}">
-        </div>
+      <div class="button-row">
+        ${actionButton("+1 A","generic-1-A","positive-action")}
+        ${actionButton("+1 B","generic-1-B","positive-action")}
+        ${actionButton("−1 A","generic-minus-A","negative-action")}
+        ${actionButton("−1 B","generic-minus-B","negative-action")}
       </div>
-      <button data-action="saveGeneral">SAVE DETAILS</button>
     `;
   }
 
-  const half = $("footballHalf");
-  if (half) {
-    half.addEventListener("change", () => {
-      updateSportData({ half: half.value });
-    });
-  }
+  container.innerHTML = html;
+  attachSportControlValues();
 }
 
-async function updateSportData(changes) {
-  const sport = settings().sport || "football";
-  const old = sportData();
-
-  await updateAt(`current/sportData/${sport}`, {
-    ...old,
-    ...changes
-  });
+function getCRR(data) {
+  const balls = cleanNumber(data.legalBalls);
+  if (!balls) return 0;
+  return cleanNumber(data.runs) / (balls / 6);
 }
 
-async function cricketAction(action) {
-  const d = { ...sportData() };
-  const batting = d.battingTeam || "A";
-  const teamKey = batting === "A" ? "teamA" : "teamB";
-  const s = settings();
-  const legal = () => {
-    d.legalBalls = Number(d.legalBalls || 0) + 1;
+function getRRR(data) {
+  const target = cleanNumber(data.target);
+  const runs = cleanNumber(data.runs);
+  const balls = cleanNumber(data.legalBalls);
+  const limit = cleanNumber(data.oversLimit, 20) * 6;
+  const remaining = Math.max(0, limit - balls);
+
+  if (!target || !remaining) return 0;
+  return Math.max(0, target - runs) / (remaining / 6);
+}
+
+function attachSportControlValues() {
+  const data = getSportData();
+
+  const fields = {
+    footballPeriod: state.settings.period,
+    basketballQuarter: data.quarter,
+    hockeyPeriod: data.period,
+    cricketBattingTeam: data.battingTeam,
+    cricketFormat: data.format,
+    cricketInnings: data.innings,
+    cricketOversLimit: data.oversLimit,
+    cricketTarget: data.target,
+    cricketStriker: data.striker,
+    cricketNonStriker: data.nonStriker,
+    cricketBowler: data.bowler,
+    basketballShotClock: data.shotClock,
+    hockeyPenaltyClock: data.penaltyClock
   };
 
-  let runs = 0;
-  let ball = true;
-  let label = "";
-
-  switch (action) {
-    case "cr1": runs = 1; label = "1"; break;
-    case "cr2": runs = 2; label = "2"; break;
-    case "cr3": runs = 3; label = "3"; break;
-    case "cr4": runs = 4; d.fours = (d.fours || 0) + 1; label = "4"; break;
-    case "cr6": runs = 6; d.sixes = (d.sixes || 0) + 1; label = "6"; break;
-    case "crWide":
-      runs = 1; ball = false;
-      d.wides = (d.wides || 0) + 1;
-      d.extras = (d.extras || 0) + 1;
-      label = "Wd";
-      break;
-    case "crNoBall":
-      runs = 1; ball = false;
-      d.noBalls = (d.noBalls || 0) + 1;
-      d.extras = (d.extras || 0) + 1;
-      label = "Nb";
-      break;
-    case "crBye":
-      runs = 1;
-      d.byes = (d.byes || 0) + 1;
-      d.extras = (d.extras || 0) + 1;
-      label = "B";
-      break;
-    case "crLegBye":
-      runs = 1;
-      d.legByes = (d.legByes || 0) + 1;
-      d.extras = (d.extras || 0) + 1;
-      label = "Lb";
-      break;
-    case "crWicket":
-      d.wickets = Math.min(10, Number(d.wickets || 0) + 1);
-      legal();
-      label = "W";
-      break;
-    case "crDot":
-      legal();
-      label = "0";
-      break;
-  }
-
-  if (runs > 0) {
-    d.runs = Number(d.runs || 0) + runs;
-    s[teamKey] = {
-      ...s[teamKey],
-      score: d.runs
-    };
-  }
-
-  if (action !== "crWicket" && action !== "crDot" && ball) {
-    legal();
-  }
-
-  d.recentBalls = [
-    ...(d.recentBalls || []),
-    label
-  ].slice(-12);
-
-  await save("current", {
-    ...currentData(),
-    settings: s,
-    sportData: {
-      ...currentData().sportData,
-      cricket: d
-    },
-    updatedAt: Date.now()
+  Object.entries(fields).forEach(([id, value]) => {
+    if (value !== undefined && $(id)) $(id).value = value;
   });
-
-  await addEventRecord({
-    team: batting,
-    type: label === "W" ? "Wicket" : `Cricket ${label}`,
-    player: d.striker || "",
-    minute: `${Math.floor(d.legalBalls / 6)}.${d.legalBalls % 6}`,
-    description: label
-  });
-
-  notify("Cricket score updated");
 }
 
-async function saveCricketPlayers() {
-  const d = {
-    ...sportData(),
-    format: fieldValue("cricketFormat"),
-    battingTeam: fieldValue("battingTeam"),
-    innings: Number(fieldValue("cricketInnings") || 1),
-    oversLimit: Number(fieldValue("oversLimit") || 20),
-    target: Number(fieldValue("cricketTarget") || 0),
-    striker: fieldValue("cricketStriker"),
-    nonStriker: fieldValue("cricketNonStriker"),
-    bowler: fieldValue("cricketBowler")
-  };
+/* =========================================
+   CRICKET SCORING ENGINE
+========================================= */
 
-  await updateSportData(d);
-  notify("Cricket details saved");
-}
-
-async function nextCricketInnings() {
-  const d = sportData();
-  const nextInnings = Math.min(4, Number(d.innings || 1) + 1);
-  const battingTeam = d.battingTeam === "A" ? "B" : "A";
-
-  const newData = {
-    ...d,
-    innings: nextInnings,
-    battingTeam,
-    target: Number(d.runs || 0) + 1,
+function cricketDefaults() {
+  return {
+    format: "T20",
+    innings: 1,
+    oversLimit: 20,
+    battingTeam: "A",
     runs: 0,
     wickets: 0,
     legalBalls: 0,
     extras: 0,
-    wides: 0,
-    noBalls: 0,
-    byes: 0,
-    legByes: 0,
     fours: 0,
     sixes: 0,
-    recentBalls: []
+    target: 0,
+    striker: "",
+    nonStriker: "",
+    bowler: "",
+    recentBalls: [],
+    inningsHistory: []
   };
-
-  const s = settings();
-  s[battingTeam === "A" ? "teamA" : "teamB"].score = 0;
-
-  await save("current", {
-    ...currentData(),
-    settings: s,
-    sportData: {
-      ...currentData().sportData,
-      cricket: newData
-    }
-  });
-
-  notify("Next innings started");
 }
 
-async function addEventRecord(event) {
-  const eventRef = push(
-    (await import("https://www.gstatic.com/firebasejs/11.1.0/firebase-database.js"))
-      .ref(db, "vsd_broadcast_v2/current/events")
-  );
+function ensureCricket() {
+  const data = getSportData("cricket");
+  Object.assign(data, cricketDefaults(), data);
+  return data;
+}
 
-  await set(eventRef, {
-    ...event,
+async function cricketBall(type, runs = 0) {
+  try {
+    rememberUndo();
+
+    const data = ensureCricket();
+    const battingTeam = data.battingTeam === "B" ? "B" : "A";
+
+    const legal = !["wide", "noball"].includes(type);
+    let total = runs;
+
+    if (type === "wide") total = 1;
+    if (type === "noball") total = 1 + runs;
+    if (type === "bye" || type === "legbye") total = runs;
+
+    data.runs += total;
+
+    if (["wide", "noball", "bye", "legbye"].includes(type)) {
+      data.extras += total;
+    }
+
+    if (legal) data.legalBalls++;
+
+    if (type === "4") data.fours++;
+    if (type === "6") data.sixes++;
+
+    const label = type === "noball" ? "NB" :
+      type === "wide" ? "WD" :
+      type === "bye" ? `${runs}B` :
+      type === "legbye" ? `${runs}LB` :
+      type === "wicket" ? "W" :
+      String(runs);
+
+    data.recentBalls = [...(data.recentBalls || []), label].slice(-6);
+
+    state.settings[`team${battingTeam}`].score = data.runs;
+
+    if (data.legalBalls > 0 && data.legalBalls % 6 === 0) {
+      const striker = data.striker;
+      data.striker = data.nonStriker;
+      data.nonStriker = striker;
+    }
+
+    await save(SPORT_DATA, state.sportData);
+    await save(`${SETTINGS}/team${battingTeam}/score`, data.runs);
+
+    await addEventRecord({
+      team: battingTeam,
+      type: label,
+      description: `Cricket: ${label}`,
+      player: data.striker || "",
+      minute: `${Math.floor(data.legalBalls / 6)}.${data.legalBalls % 6} overs`
+    }, false);
+
+    render();
+    showMessage("Cricket score updated", "success");
+  } catch (error) {
+    showMessage(error.message, "error");
+  }
+}
+
+async function cricketWicket() {
+  try {
+    rememberUndo();
+
+    const data = ensureCricket();
+
+    if (data.wickets >= 10) return;
+
+    data.wickets++;
+    data.legalBalls++;
+
+    data.recentBalls = [...(data.recentBalls || []), "W"].slice(-6);
+
+    const team = data.battingTeam === "B" ? "B" : "A";
+    state.settings[`team${team}`].score = data.runs;
+
+    await save(SPORT_DATA, state.sportData);
+
+    await addEventRecord({
+      team,
+      type: "Wicket",
+      description: "WICKET!",
+      player: data.striker || "",
+      minute: `${Math.floor(data.legalBalls / 6)}.${data.legalBalls % 6} overs`
+    }, true);
+
+    render();
+    showMessage("Wicket recorded", "success");
+  } catch (error) {
+    showMessage(error.message, "error");
+  }
+}
+
+async function cricketNewInnings() {
+  try {
+    rememberUndo();
+
+    const data = ensureCricket();
+
+    data.inningsHistory.push({
+      innings: data.innings,
+      battingTeam: data.battingTeam,
+      runs: data.runs,
+      wickets: data.wickets,
+      legalBalls: data.legalBalls
+    });
+
+    data.innings++;
+    data.battingTeam = data.battingTeam === "A" ? "B" : "A";
+    data.target = data.runs + 1;
+    data.runs = 0;
+    data.wickets = 0;
+    data.legalBalls = 0;
+    data.extras = 0;
+    data.fours = 0;
+    data.sixes = 0;
+    data.recentBalls = [];
+
+    state.settings[`team${data.battingTeam}`].score = 0;
+
+    await save(SPORT_DATA, state.sportData);
+    await save(`${SETTINGS}/team${data.battingTeam}/score`, 0);
+
+    render();
+    showMessage("New innings started", "success");
+  } catch (error) {
+    showMessage(error.message, "error");
+  }
+}
+
+async function cricketUndo() {
+  if (!undoSnapshot) {
+    showMessage("No recent action to undo", "error");
+    return;
+  }
+
+  state = structuredClone(undoSnapshot);
+  undoSnapshot = null;
+
+  try {
+    await saveCurrent();
+    render();
+    showMessage("Last action undone", "success");
+  } catch (error) {
+    showMessage(error.message, "error");
+  }
+}
+
+/* =========================================
+   SPORT ACTION HANDLER
+========================================= */
+
+async function sportAction(action) {
+  try {
+    rememberUndo();
+
+    const data = getSportData();
+
+    if (action.startsWith("cricket-")) {
+      const type = action.replace("cricket-", "");
+
+      if (["1", "2", "3", "4", "6", "wide", "noball", "bye", "legbye"].includes(type)) {
+        const runs = ["1", "2", "3", "4", "6"].includes(type) ? Number(type) :
+          ["bye", "legbye"].includes(type) ? 1 : 0;
+
+        return await cricketBall(type, runs);
+      }
+
+      if (type === "wicket") return await cricketWicket();
+      if (type === "innings") return await cricketNewInnings();
+
+      if (type === "strike") {
+        const striker = data.striker;
+        data.striker = data.nonStriker || "";
+        data.nonStriker = striker || "";
+      }
+
+      if (type === "undo") return await cricketUndo();
+
+      await save(SPORT_DATA, state.sportData);
+      render();
+      return;
+    }
+
+    if (action.startsWith("football-")) {
+      const [, type, team] = action.split("-");
+
+      const d = getSportData("football");
+      const key = type === "yellow" ? "yellow" :
+        type === "red" ? "red" : "";
+
+      if (type === "goal") {
+        setTeamScore(team, getTeam(team).score + 1);
+        await save(`${SETTINGS}/team${team}/score`, getTeam(team).score);
+        await addEventRecord({ team, type: "Goal", description: "GOAL!" }, true);
+      } else if (key) {
+        const field = `${key}${team}`;
+        d[field] = (d[field] || 0) + 1;
+        await save(SPORT_DATA, state.sportData);
+        await addEventRecord({
+          team,
+          type: key === "yellow" ? "Yellow Card" : "Red Card",
+          description: key === "yellow" ? "YELLOW CARD" : "RED CARD"
+        }, true);
+      }
+
+      render();
+      return;
+    }
+
+    if (action.startsWith("kabaddi-")) {
+      const [, type, team] = action.split("-");
+      const key = type === "raid" ? "raid" :
+        type === "tackle" ? "tackle" :
+        type === "bonus" ? "bonus" : "allout";
+
+      const points = type === "allout" ? 2 : 1;
+      const field = `${key}${team}`;
+
+      data[field] = (data[field] || 0) + points;
+      setTeamScore(team, getTeam(team).score + points);
+
+      await save(SPORT_DATA, state.sportData);
+      await save(`${SETTINGS}/team${team}/score`, getTeam(team).score);
+    }
+
+    if (action.startsWith("volleyball-")) {
+      const [, type, team] = action.split("-");
+
+      if (type === "point") {
+        const key = `points${team}`;
+        data[key] = (data[key] || 0) + 1;
+        setTeamScore(team, getTeam(team).score + 1);
+      } else if (type === "set") {
+        const key = `sets${team}`;
+        data[key] = (data[key] || 0) + 1;
+      } else if (type === "serve") {
+        data.serve = data.serve === "A" ? "B" : "A";
+      }
+
+      await save(SPORT_DATA, state.sportData);
+      await save(`${SETTINGS}/team${team}/score`, getTeam(team).score);
+    }
+
+    if (action.startsWith("basketball-")) {
+      const [, type, team] = action.split("-");
+      const points = Number(type);
+
+      setTeamScore(team, getTeam(team).score + points);
+
+      await save(`${SETTINGS}/team${team}/score`, getTeam(team).score);
+    }
+
+    if (action.startsWith("badminton-")) {
+      const [, type, team] = action.split("-");
+
+      if (type === "point") {
+        setTeamScore(team, getTeam(team).score + 1);
+        await save(`${SETTINGS}/team${team}/score`, getTeam(team).score);
+      }
+
+      if (type === "game") {
+        const key = `games${team}`;
+        data[key] = (data[key] || 0) + 1;
+      }
+
+      if (type === "serve") {
+        data.serve = data.serve === "A" ? "B" : "A";
+      }
+
+      await save(SPORT_DATA, state.sportData);
+    }
+
+    if (action.startsWith("hockey-")) {
+      const [, type, team] = action.split("-");
+
+      if (type === "goal") {
+        setTeamScore(team, getTeam(team).score + 1);
+        await save(`${SETTINGS}/team${team}/score`, getTeam(team).score);
+        await addEventRecord({ team, type: "Goal", description: "HOCKEY GOAL!" }, true);
+      }
+
+      if (type === "penalty") {
+        const key = `penalty${team}`;
+        data[key] = (data[key] || 0) + 1;
+        await save(SPORT_DATA, state.sportData);
+      }
+    }
+
+    if (action.startsWith("esports-round-")) {
+      const team = action.endsWith("-B") ? "B" : "A";
+      const key = `rounds${team}`;
+      data[key] = (data[key] || 0) + 1;
+      setTeamScore(team, getTeam(team).score + 1);
+      await save(`${SETTINGS}/team${team}/score`, getTeam(team).score);
+      await save(SPORT_DATA, state.sportData);
+    }
+
+    if (action.startsWith("generic-")) {
+      const [, type, team] = action.split("-");
+      const amount = type === "minus" ? -1 : 1;
+
+      setTeamScore(team, getTeam(team).score + amount);
+      await save(`${SETTINGS}/team${team}/score`, getTeam(team).score);
+    }
+
+    render();
+    showMessage("Sport score updated", "success");
+  } catch (error) {
+    showMessage(error.message, "error");
+  }
+}
+
+/* =========================================
+   SPORT FORM SAVE
+========================================= */
+
+async function saveSportData() {
+  try {
+    const sport = state.settings.sport;
+    const data = getSportData(sport);
+
+    if (sport === "cricket") {
+      data.battingTeam = $("cricketBattingTeam")?.value || "A";
+      data.format = $("cricketFormat")?.value || "T20";
+      data.innings = cleanNumber($("cricketInnings")?.value, 1);
+      data.oversLimit = cleanNumber($("cricketOversLimit")?.value, 20);
+      data.target = cleanNumber($("cricketTarget")?.value);
+      data.striker = $("cricketStriker")?.value || "";
+      data.nonStriker = $("cricketNonStriker")?.value || "";
+      data.bowler = $("cricketBowler")?.value || "";
+    }
+
+    if (sport === "football") {
+      state.settings.period = $("footballPeriod")?.value || state.settings.period;
+    }
+
+    if (sport === "basketball") {
+      data.quarter = $("basketballQuarter")?.value || "Q1";
+      data.shotClock = cleanNumber($("basketballShotClock")?.value, 24);
+    }
+
+    if (sport === "hockey") {
+      data.period = $("hockeyPeriod")?.value || "P1";
+      data.penaltyClock = cleanNumber($("hockeyPenaltyClock")?.value);
+    }
+
+    if (sport === "esports") {
+      data.map = $("esportsMap")?.value || "";
+      data.round = $("esportsRound")?.value || "";
+      data.status = $("esportsStatus")?.value || "";
+    }
+
+    if (["general", "custom"].includes(sport)) {
+      data.round = $("generalRound")?.value || "";
+      data.status = $("generalStatus")?.value || "";
+      data.label = $("customLabel")?.value || "";
+      data.value = $("customValue")?.value || "";
+    }
+
+    await save(SPORT_DATA, state.sportData);
+    await save(`${SETTINGS}/period`, state.settings.period);
+
+    render();
+    showMessage("Sport data saved", "success");
+  } catch (error) {
+    showMessage(error.message, "error");
+  }
+}
+
+/* =========================================
+   EVENTS
+========================================= */
+
+async function addEventRecord(event, createAlert = true) {
+  const eventRef = push(ref(getBroadcastDatabase(), EVENTS));
+
+  const item = {
     id: eventRef.key,
+    team: event.team || "both",
+    type: event.type || "Event",
+    player: event.player || "",
+    minute: event.minute || "",
+    description: event.description || "",
     createdAt: Date.now()
-  });
+  };
+
+  await set(eventRef, item);
+
+  if (createAlert && item.description) {
+    state.settings.alert = item.description;
+    state.settings.alertUntil = Date.now() + 5000;
+
+    await updateAt(SETTINGS, {
+      alert: item.description,
+      alertUntil: state.settings.alertUntil
+    });
+  }
 }
 
 async function addEvent() {
-  const team = fieldValue("eventTeam");
-  const type = fieldValue("eventType");
-  const player = fieldValue("eventPlayer");
-  const minute = fieldValue("eventMinute");
-  const description = fieldValue("eventDescription");
+  try {
+    rememberUndo();
 
-  await addEventRecord({
-    team,
-    type,
-    player,
-    minute,
-    description
-  });
+    const event = {
+      team: $("eventTeam")?.value || "A",
+      type: $("eventType")?.value || "Custom Event",
+      player: $("eventPlayer")?.value.trim() || "",
+      minute: $("eventMinute")?.value.trim() || "",
+      description: $("eventDescription")?.value.trim() || ""
+    };
 
-  if (type === "Goal" || type === "Penalty Goal") {
-    if (team === "A" || team === "B") {
-      await changeScore(team, 1);
+    if (!event.description) event.description = event.type;
+
+    await addEventRecord(event, true);
+
+    if (event.type === "Goal" || event.type === "Penalty Goal") {
+      if (event.team === "A" || event.team === "B") {
+        setTeamScore(event.team, getTeam(event.team).score + 1);
+        await save(`${SETTINGS}/team${event.team}/score`, getTeam(event.team).score);
+      }
     }
+
+    if (event.type === "Wicket" && state.settings.sport === "cricket") {
+      const data = getSportData("cricket");
+      data.wickets = (data.wickets || 0) + 1;
+      await save(SPORT_DATA, state.sportData);
+    }
+
+    if ($("eventPlayer")) $("eventPlayer").value = "";
+    if ($("eventMinute")) $("eventMinute").value = "";
+    if ($("eventDescription")) $("eventDescription").value = "";
+
+    render();
+    showMessage("Event added", "success");
+  } catch (error) {
+    showMessage(error.message, "error");
   }
-
-  if (type === "Own Goal") {
-    if (team === "A") await changeScore("B", 1);
-    if (team === "B") await changeScore("A", 1);
-  }
-
-  const alertText = type + (player ? ` - ${player}` : "");
-  await updateAt("current/settings", {
-    ...settings(),
-    alert: alertText,
-    alertUntil: Date.now() + 5000
-  });
-
-  setValue("eventPlayer", "");
-  setValue("eventMinute", "");
-  setValue("eventDescription", "");
-
-  notify("Event added");
 }
 
 function renderEvents() {
-  const box = $("eventHistory");
-  if (!box) return;
+  const container = $("eventHistory");
+  if (!container) return;
 
-  const events = Object.values(currentData().events || {})
-    .sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
+  const events = Object.values(state.events || {})
+    .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
 
   if (!events.length) {
-    box.textContent = "No events yet.";
+    container.textContent = "No events yet.";
     return;
   }
 
-  box.innerHTML = events.slice(0, 40).map(event => `
+  container.innerHTML = events.slice(0, 50).map(event => `
     <div class="event-item">
       <div>
-        <strong>${escapeHTML(event.type || "Event")}</strong>
+        <strong>${escapeHTML(event.type)}</strong>
         <small>
-          Team ${escapeHTML(event.team || "")}
-          ${event.player ? " · " + escapeHTML(event.player) : ""}
-          ${event.minute ? " · " + escapeHTML(event.minute) : ""}
+          ${escapeHTML(event.team || "")}
+          ${escapeHTML(event.player || "")}
+          ${escapeHTML(event.minute || "")}
         </small>
         <small>${escapeHTML(event.description || "")}</small>
       </div>
+      <button type="button" data-delete-event="${escapeHTML(event.id)}">×</button>
     </div>
   `).join("");
 }
 
-async function renderGraphics() {
-  const box = $("graphicsList");
-  if (!box) return;
+async function deleteEvent(id) {
+  try {
+    await remove(ref(getBroadcastDatabase(), `${EVENTS}/${id}`));
+    showMessage("Event deleted", "success");
+  } catch (error) {
+    showMessage(error.message, "error");
+  }
+}
 
-  const layout = currentLayout || DEFAULT_LAYOUT;
+/* =========================================
+   BROADCAST DETAILS
+========================================= */
 
-  box.innerHTML = GRAPHICS.map(([key, title]) => `
+async function saveBroadcastDetails() {
+  try {
+    const values = {
+      commentator1: $("commentator1")?.value.trim() || "",
+      commentator2: $("commentator2")?.value.trim() || "",
+      ticker: $("tickerText")?.value.trim() || "",
+      sponsor: $("sponsorName")?.value.trim() || "",
+      sponsorLogoUrl: $("sponsorLogoUrl")?.value.trim() || "",
+      lowerThird: $("lowerThirdText")?.value.trim() || "",
+      alert: $("eventAlertText")?.value.trim() || "",
+      tournamentLogoUrl: $("tournamentLogoUrl")?.value.trim() || ""
+    };
+
+    Object.assign(state.settings, values);
+
+    await updateAt(SETTINGS, values);
+
+    render();
+    showMessage("Broadcast details saved", "success");
+  } catch (error) {
+    showMessage(error.message, "error");
+  }
+}
+
+/* =========================================
+   GRAPHICS
+========================================= */
+
+function renderGraphics() {
+  const container = $("graphicsList");
+  if (!container) return;
+
+  const layout = currentLayout();
+
+  container.innerHTML = Object.keys(DEFAULT_LAYOUT).map(key => `
     <div class="graphic-item">
-      <label>
-        <input type="checkbox" data-graphic="${key}"
-          ${layout[key]?.visible !== false ? "checked" : ""}>
-        ${title}
-      </label>
+      <label>${escapeHTML(key)}</label>
+      <input type="checkbox"
+        data-graphic-visible="${key}"
+        ${layout[key]?.visible !== false ? "checked" : ""}>
       <button type="button" data-edit-graphic="${key}">EDIT</button>
     </div>
   `).join("");
-
-  box.querySelectorAll("[data-graphic]").forEach(input => {
-    input.addEventListener("change", async () => {
-      const key = input.dataset.graphic;
-      const old = currentLayout?.[key] || clone(DEFAULT_LAYOUT[key]);
-      await updateAt(`layout/${key}`, {
-        ...old,
-        visible: input.checked
-      });
-    });
-  });
-
-  box.querySelectorAll("[data-edit-graphic]").forEach(button => {
-    button.addEventListener("click", () => {
-      $("graphicSelect").value = button.dataset.editGraphic;
-      loadGraphic();
-    });
-  });
 }
 
-function loadGraphic() {
-  const key = fieldValue("graphicSelect");
-  const item = currentLayout?.[key] || clone(DEFAULT_LAYOUT[key]);
+function loadGraphic(key) {
+  const item = currentLayout()[key] || DEFAULT_LAYOUT[key];
   if (!item) return;
 
-  setValue("graphicX", item.x);
-  setValue("graphicY", item.y);
-  setValue("graphicWidth", item.width);
-  setValue("graphicHeight", item.height);
-  setValue("graphicOpacity", item.opacity);
-  setValue("graphicFontSize", item.fontSize);
-  setValue("graphicBgColor", item.bg || "#101820");
-  setValue("graphicBgHex", item.bg || "#101820");
-  setValue("graphicTextColor", item.color || "#ffffff");
-  setValue("graphicTextHex", item.color || "#ffffff");
+  $("graphicSelect").value = key;
+
+  $("graphicX").value = item.x ?? 0;
+  $("graphicY").value = item.y ?? 0;
+  $("graphicWidth").value = item.width ?? 20;
+  $("graphicHeight").value = item.height ?? 10;
+  $("graphicOpacity").value = item.opacity ?? 100;
+  $("graphicFontSize").value = item.fontSize ?? 18;
+  $("graphicBgColor").value = item.bgColor || "#101820";
+  $("graphicBgHex").value = item.bgColor || "#101820";
+  $("graphicTextColor").value = item.textColor || "#ffffff";
+  $("graphicTextHex").value = item.textColor || "#ffffff";
 }
 
 async function applyGraphic() {
-  const key = fieldValue("graphicSelect");
-  const old = currentLayout?.[key] || clone(DEFAULT_LAYOUT[key]);
+  try {
+    const key = $("graphicSelect").value;
 
-  const next = {
-    ...old,
-    x: Number(fieldValue("graphicX") || 0),
-    y: Number(fieldValue("graphicY") || 0),
-    width: Number(fieldValue("graphicWidth") || 20),
-    height: Number(fieldValue("graphicHeight") || 10),
-    opacity: Number(fieldValue("graphicOpacity") || 100),
-    fontSize: Number(fieldValue("graphicFontSize") || 16),
-    bg: fieldValue("graphicBgHex") || fieldValue("graphicBgColor"),
-    color: fieldValue("graphicTextHex") || fieldValue("graphicTextColor")
-  };
+    const item = {
+      x: cleanNumber($("graphicX").value),
+      y: cleanNumber($("graphicY").value),
+      width: cleanNumber($("graphicWidth").value, 20),
+      height: cleanNumber($("graphicHeight").value, 10),
+      opacity: cleanNumber($("graphicOpacity").value, 100),
+      fontSize: cleanNumber($("graphicFontSize").value, 18),
+      bgColor: $("graphicBgHex").value || $("graphicBgColor").value,
+      textColor: $("graphicTextHex").value || $("graphicTextColor").value,
+      visible: currentLayout()[key]?.visible !== false
+    };
 
-  await updateAt(`layout/${key}`, next);
-  notify("Graphic updated");
+    state.layout ||= structuredClone(DEFAULT_LAYOUT);
+    state.layout[key] = item;
+
+    await save(LAYOUT, state.layout);
+    renderGraphics();
+    showMessage("Graphic applied", "success");
+  } catch (error) {
+    showMessage(error.message, "error");
+  }
 }
 
 async function resetGraphic() {
-  const key = fieldValue("graphicSelect");
-  await updateAt(`layout/${key}`, clone(DEFAULT_LAYOUT[key]));
-  loadGraphic();
-  notify("Graphic reset");
+  const key = $("graphicSelect").value;
+
+  state.layout ||= structuredClone(DEFAULT_LAYOUT);
+  state.layout[key] = structuredClone(DEFAULT_LAYOUT[key]);
+
+  try {
+    await save(`${LAYOUT}/${key}`, state.layout[key]);
+    loadGraphic(key);
+    renderGraphics();
+    showMessage("Graphic reset", "success");
+  } catch (error) {
+    showMessage(error.message, "error");
+  }
 }
 
 async function saveAllGraphics() {
-  await save("layout", currentLayout || clone(DEFAULT_LAYOUT));
-  notify("All graphics saved");
+  try {
+    await save(LAYOUT, state.layout || DEFAULT_LAYOUT);
+    showMessage("All graphics saved", "success");
+  } catch (error) {
+    showMessage(error.message, "error");
+  }
 }
 
-async function saveBroadcastDetails() {
-  await updateAt("current/settings", {
-    ...settings(),
-    commentator1: fieldValue("commentator1"),
-    commentator2: fieldValue("commentator2"),
-    ticker: fieldValue("tickerText"),
-    sponsor: fieldValue("sponsorName"),
-    sponsorLogoUrl: fieldValue("sponsorLogoUrl"),
-    lowerThird: fieldValue("lowerThirdText"),
-    alert: fieldValue("eventAlertText"),
-    tournamentLogoUrl: fieldValue("tournamentLogoUrl")
-  });
+async function setGraphicVisibility(key, visible) {
+  try {
+    state.layout ||= structuredClone(DEFAULT_LAYOUT);
+    state.layout[key] ||= structuredClone(DEFAULT_LAYOUT[key]);
+    state.layout[key].visible = visible;
 
-  notify("Broadcast details saved");
+    await save(`${LAYOUT}/${key}/visible`, visible);
+    showMessage(`${key} visibility updated`, "success");
+  } catch (error) {
+    showMessage(error.message, "error");
+  }
 }
 
-async function renderMatches() {
-  const box = $("matchHistory");
-  if (!box) return;
+async function setMasterGraphics(enabled) {
+  try {
+    state.settings.graphicsEnabled = enabled;
+    await save(`${SETTINGS}/graphicsEnabled`, enabled);
+    showMessage(enabled ? "Graphics enabled" : "Graphics disabled", "success");
+  } catch (error) {
+    showMessage(error.message, "error");
+  }
+}
 
-  const matches = currentData().matches || {};
-  const rootMatches = await get(
-    (await import("https://www.gstatic.com/firebasejs/11.1.0/firebase-database.js"))
-      .ref(db, "vsd_broadcast_v2/matches")
-  ).catch(() => null);
+/* =========================================
+   MATCH HISTORY
+========================================= */
 
-  const data = rootMatches?.exists() ? rootMatches.val() : matches;
-  const entries = Object.entries(data || {})
+async function saveMatchHistory() {
+  try {
+    if (!currentMatchId) {
+      currentMatchId = push(ref(getBroadcastDatabase(), MATCHES)).key;
+    }
+
+    await updateAt(`${MATCHES}/${currentMatchId}`, {
+      info: {
+        title: state.settings.matchTitle,
+        tournament: state.settings.tournament,
+        sport: state.settings.sport,
+        teamA: state.settings.teamA.name,
+        teamB: state.settings.teamB.name,
+        updatedAt: Date.now()
+      },
+      state: structuredClone(state)
+    });
+
+    renderMatches();
+  } catch (error) {
+    showMessage(error.message, "error");
+  }
+}
+
+function renderMatches() {
+  const container = $("matchHistory");
+  if (!container) return;
+
+  const matches = state.matches || {};
+
+  const items = Object.entries(matches)
     .sort((a, b) =>
-      Number(b[1]?.info?.savedAt || 0) -
-      Number(a[1]?.info?.savedAt || 0)
+      (b[1]?.info?.updatedAt || 0) - (a[1]?.info?.updatedAt || 0)
     );
 
-  if (!entries.length) {
-    box.textContent = "No saved matches.";
+  if (!items.length) {
+    container.textContent = "No saved matches.";
     return;
   }
 
-  box.innerHTML = entries.map(([id, match]) => `
+  container.innerHTML = items.map(([id, match]) => `
     <div class="match-item">
       <div>
         <strong>${escapeHTML(match.info?.title || "Untitled Match")}</strong>
         <small>
-          ${escapeHTML(match.info?.sport || "")}
-          · ${escapeHTML(match.info?.teamA || "Team A")}
-          vs ${escapeHTML(match.info?.teamB || "Team B")}
+          ${escapeHTML(match.info?.sport || "")} |
+          ${escapeHTML(match.info?.teamA || "TEAM A")} vs
+          ${escapeHTML(match.info?.teamB || "TEAM B")}
         </small>
       </div>
       <button type="button" data-load-match="${escapeHTML(id)}">LOAD</button>
     </div>
   `).join("");
-
-  box.querySelectorAll("[data-load-match]").forEach(button => {
-    button.addEventListener("click", () => loadMatch(button.dataset.loadMatch));
-  });
 }
 
 async function loadMatch(id) {
-  const snapshot = await get(
-    (await import("https://www.gstatic.com/firebasejs/11.1.0/firebase-database.js"))
-      .ref(db, `vsd_broadcast_v2/matches/${id}`)
-  );
+  try {
+    const snapshot = await get(ref(getBroadcastDatabase(), `${MATCHES}/${id}/state`));
 
-  if (!snapshot.exists()) {
-    notify("Match not found");
-    return;
+    if (!snapshot.exists()) {
+      showMessage("Match data not found", "error");
+      return;
+    }
+
+    rememberUndo();
+
+    const loaded = snapshot.val();
+    currentMatchId = id;
+
+    state = {
+      ...structuredClone(DEFAULT_STATE),
+      ...loaded,
+      settings: {
+        ...structuredClone(DEFAULT_STATE.settings),
+        ...(loaded.settings || {})
+      },
+      sportData: loaded.sportData || {},
+      events: loaded.events || {},
+      layout: loaded.layout || state.layout || DEFAULT_LAYOUT
+    };
+
+    await save(CURRENT, state);
+    await save(LAYOUT, state.layout);
+
+    render();
+    showMessage("Match loaded", "success");
+  } catch (error) {
+    showMessage(error.message, "error");
   }
-
-  const match = snapshot.val();
-  currentMatchId = id;
-
-  await save("current", match.state || defaultState());
-  await save("currentMatchId", id);
-
-  if (match.state?.layout) {
-    await save("layout", match.state.layout);
-  }
-
-  notify("Match loaded");
 }
 
-async function undoLastAction() {
-  if (!lastSnapshot) {
-    notify("No recent action to undo");
-    return;
-  }
-
-  await save("current", lastSnapshot);
-  lastSnapshot = null;
-  notify("Last action undone");
-}
+/* =========================================
+   RESET / DELETE
+========================================= */
 
 async function resetMatch() {
-  if (!confirm("Reset current match? This will clear the current match data.")) {
-    return;
+  if (!confirm("Reset current match? VSD logo will be preserved.")) return;
+
+  try {
+    rememberUndo();
+
+    const preservedLogo = state.settings.vsdLogoUrl;
+
+    state = structuredClone(DEFAULT_STATE);
+    state.settings.vsdLogoUrl = preservedLogo;
+
+    await save(CURRENT, state);
+    await save(LAYOUT, DEFAULT_LAYOUT);
+
+    currentMatchId = null;
+    render();
+    showMessage("Current match reset", "success");
+  } catch (error) {
+    showMessage(error.message, "error");
   }
-
-  const oldSettings = settings();
-  const preservedLogo = oldSettings.vsdLogoUrl || "";
-
-  const fresh = defaultState();
-  fresh.settings.vsdLogoUrl = preservedLogo;
-
-  await save("current", fresh);
-  await save("currentMatchId", null);
-
-  currentMatchId = null;
-  notify("Current match reset");
 }
 
 async function deleteMatch() {
   if (!currentMatchId) {
-    notify("No saved match selected");
+    showMessage("No saved match selected", "error");
     return;
   }
 
-  if (!confirm("Permanently delete this saved match?")) return;
+  if (!confirm("Delete this saved match permanently?")) return;
 
-  await removeAt(`matches/${currentMatchId}`);
-  currentMatchId = null;
-  await save("currentMatchId", null);
-  notify("Saved match deleted");
+  try {
+    await remove(ref(getBroadcastDatabase(), `${MATCHES}/${currentMatchId}`));
+    currentMatchId = null;
+    showMessage("Match deleted", "success");
+  } catch (error) {
+    showMessage(error.message, "error");
+  }
 }
 
 async function masterReset() {
-  if (!confirm("MASTER RESET? This clears V2 match data and graphics settings. Continue?")) {
+  if (!confirm("MASTER RESET? This clears V2 match data and history. VSD logo will be preserved.")) return;
+
+  try {
+    const preservedLogo = state.settings.vsdLogoUrl;
+
+    state = structuredClone(DEFAULT_STATE);
+    state.settings.vsdLogoUrl = preservedLogo;
+
+    await save(CURRENT, state);
+    await save(LAYOUT, DEFAULT_LAYOUT);
+    await remove(ref(getBroadcastDatabase(), MATCHES));
+
+    currentMatchId = null;
+    render();
+
+    showMessage("V2 master reset completed", "success");
+  } catch (error) {
+    showMessage(error.message, "error");
+  }
+}
+
+async function undoLastAction() {
+  if (!undoSnapshot) {
+    showMessage("No action available to undo", "error");
     return;
   }
 
-  const preservedLogo = settings().vsdLogoUrl || "";
+  try {
+    state = structuredClone(undoSnapshot);
+    undoSnapshot = null;
 
-  await save("current", {
-    ...defaultState(),
-    settings: {
-      ...clone(DEFAULT_SETTINGS),
-      vsdLogoUrl: preservedLogo
-    }
-  });
+    await saveCurrent();
+    await save(LAYOUT, state.layout || DEFAULT_LAYOUT);
 
-  await save("layout", clone(DEFAULT_LAYOUT));
-  await save("currentMatchId", null);
-
-  currentMatchId = null;
-  notify("V2 master reset completed");
-}
-
-async function saveSportAction(action) {
-  const d = { ...sportData() };
-  const s = settings();
-
-  switch (action) {
-    case "goalA":
-      await changeScore("A", 1);
-      await addEventRecord({ team: "A", type: "Goal" });
-      return;
-    case "goalB":
-      await changeScore("B", 1);
-      await addEventRecord({ team: "B", type: "Goal" });
-      return;
-    case "yellowA": d.yellowA = (d.yellowA || 0) + 1; break;
-    case "yellowB": d.yellowB = (d.yellowB || 0) + 1; break;
-    case "redA": d.redA = (d.redA || 0) + 1; break;
-    case "redB": d.redB = (d.redB || 0) + 1; break;
-    case "subA":
-      await addEventRecord({ team: "A", type: "Substitution" });
-      return;
-    case "subB":
-      await addEventRecord({ team: "B", type: "Substitution" });
-      return;
-
-    case "raidA": d.raidPointsA = (d.raidPointsA || 0) + 1; await changeScore("A", 1); break;
-    case "raidB": d.raidPointsB = (d.raidPointsB || 0) + 1; await changeScore("B", 1); break;
-    case "tackleA": d.tacklePointsA = (d.tacklePointsA || 0) + 1; await changeScore("A", 1); break;
-    case "tackleB": d.tacklePointsB = (d.tacklePointsB || 0) + 1; await changeScore("B", 1); break;
-    case "bonusA": d.bonusA = (d.bonusA || 0) + 1; await changeScore("A", 1); break;
-    case "bonusB": d.bonusB = (d.bonusB || 0) + 1; await changeScore("B", 1); break;
-    case "alloutA": d.allOutA = (d.allOutA || 0) + 1; await changeScore("A", 2); break;
-    case "alloutB": d.allOutB = (d.allOutB || 0) + 1; await changeScore("B", 2); break;
-
-    case "volPointA": d.pointsA = (d.pointsA || 0) + 1; await changeScore("A", 1); break;
-    case "volPointB": d.pointsB = (d.pointsB || 0) + 1; await changeScore("B", 1); break;
-    case "volSetA":
-      d.setsA = (d.setsA || 0) + 1;
-      d.pointsA = 0; d.pointsB = 0;
-      d.currentSet = (d.currentSet || 1) + 1;
-      break;
-    case "volSetB":
-      d.setsB = (d.setsB || 0) + 1;
-      d.pointsA = 0; d.pointsB = 0;
-      d.currentSet = (d.currentSet || 1) + 1;
-      break;
-    case "volServeA": d.serving = "A"; break;
-    case "volServeB": d.serving = "B"; break;
-
-    case "basket2A": await changeScore("A", 2); return;
-    case "basket3A": await changeScore("A", 3); return;
-    case "basket1A": await changeScore("A", 1); return;
-    case "basket2B": await changeScore("B", 2); return;
-    case "basket3B": await changeScore("B", 3); return;
-    case "basket1B": await changeScore("B", 1); return;
-    case "foulA": d.foulsA = (d.foulsA || 0) + 1; break;
-    case "foulB": d.foulsB = (d.foulsB || 0) + 1; break;
-    case "nextQuarter": d.quarter = (d.quarter || 1) + 1; break;
-
-    case "badPointA": await changeScore("A", 1); return;
-    case "badPointB": await changeScore("B", 1); return;
-    case "badGameA": d.game = (d.game || 1) + 1; break;
-    case "badGameB": d.game = (d.game || 1) + 1; break;
-    case "badServeA": d.serving = "A"; break;
-    case "badServeB": d.serving = "B"; break;
-
-    case "hockeyGoalA": await changeScore("A", 1); return;
-    case "hockeyGoalB": await changeScore("B", 1); return;
-    case "hockeyPenaltyA": d.penaltyA = (d.penaltyA || 0) + 1; break;
-    case "hockeyPenaltyB": d.penaltyB = (d.penaltyB || 0) + 1; break;
-    case "hockeyNextPeriod": d.period = (d.period || 1) + 1; break;
-
-    case "saveEsports":
-      d.map = fieldValue("esportMap");
-      d.round = Number(fieldValue("esportRound") || 1);
-      d.status = fieldValue("esportStatus");
-      break;
-
-    case "saveGeneral":
-      d.round = fieldValue("generalRound");
-      d.status = fieldValue("generalStatus");
-      break;
-
-    default:
-      return;
+    render();
+    showMessage("Last action undone", "success");
+  } catch (error) {
+    showMessage(error.message, "error");
   }
-
-  const sport = settings().sport;
-
-  await updateAt(`current/sportData/${sport}`, d);
-  notify("Sport score updated");
 }
 
-async function handleSportAction(action) {
-  if (action.startsWith("cr")) {
-    if (action === "crSavePlayers") return saveCricketPlayers();
-    if (action === "crNewInnings") return nextCricketInnings();
-    return cricketAction(action);
+/* =========================================
+   MAIN RENDER
+========================================= */
+
+function render() {
+  renderForm();
+  renderSportFields();
+  renderEvents();
+  renderGraphics();
+  renderMatches();
+  renderTimer();
+
+  const preview = $("overlayPreview");
+  if (preview && preview.contentWindow) {
+    preview.contentWindow.postMessage({
+      type: "VSD_REFRESH"
+    }, location.origin);
   }
-
-  if (action === "raidA" || action === "raidB" ||
-      action === "tackleA" || action === "tackleB" ||
-      action === "bonusA" || action === "bonusB" ||
-      action === "alloutA" || action === "alloutB") {
-    const team = action.endsWith("A") ? "A" : "B";
-    await addEventRecord({
-      team,
-      type: action.replace(/[AB]$/, "")
-    });
-  }
-
-  await saveSportAction(action);
 }
 
-function bind(id, event, callback) {
-  const el = $(id);
-  if (el) el.addEventListener(event, async e => {
-    try {
-      await callback(e);
-    } catch (error) {
-      console.error(error);
-      notify(error.message || "Action failed");
-    }
-  });
-}
+/* =========================================
+   FIREBASE CONNECTION
+========================================= */
 
-function bindControls() {
-  bind("loginForm", "submit", async e => {
-    e.preventDefault();
-    loginMessage("Signing in...");
-    await signInWithEmailAndPassword(
-      auth,
-      fieldValue("loginEmail"),
-      fieldValue("loginPassword")
-    );
-  });
+function connect() {
+  if (firebaseUnsubscribe) firebaseUnsubscribe();
 
-  bind("logoutBtn", "click", () => signOut(auth));
-  bind("saveMatchSettingsBtn", "click", saveMatchSettings);
-  bind("scoreAPlus", "click", () => changeScore("A", 1));
-  bind("scoreAMinus", "click", () => changeScore("A", -1));
-  bind("scoreBPlus", "click", () => changeScore("B", 1));
-  bind("scoreBMinus", "click", () => changeScore("B", -1));
+  const rootRef = getBroadcastRef();
 
-  bind("timerStart", "click", startTimer);
-  bind("timerPause", "click", pauseTimer);
-  bind("timerReset", "click", resetTimer);
+  firebaseUnsubscribe = onValue(rootRef, snapshot => {
+    const data = snapshot.val() || {};
 
-  bind("saveSportDataBtn", "click", async () => {
-    if (settings().sport === "cricket") {
-      await saveCricketPlayers();
-    } else {
-      notify("Use the sport controls to save or update values");
-    }
-  });
+    const current = data.current || {};
 
-  bind("addEventBtn", "click", addEvent);
-  bind("saveBroadcastBtn", "click", saveBroadcastDetails);
-
-  bind("masterGraphics", "change", async e => {
-    await updateAt("current/settings", {
-      ...settings(),
-      graphicsEnabled: e.target.checked
-    });
-  });
-
-  bind("graphicSelect", "change", loadGraphic);
-  bind("applyGraphicBtn", "click", applyGraphic);
-  bind("resetGraphicBtn", "click", resetGraphic);
-  bind("saveAllGraphicsBtn", "click", saveAllGraphics);
-
-  bind("undoBtn", "click", undoLastAction);
-  bind("resetMatchBtn", "click", resetMatch);
-  bind("deleteMatchBtn", "click", deleteMatch);
-  bind("masterResetBtn", "click", masterReset);
-
-  bind("openOverlayBtn", "click", () => {
-    window.open("overlay.html", "_blank");
-  });
-
-  bind("openOverlayBtn2", "click", () => {
-    window.open("overlay.html", "_blank");
-  });
-
-  bind("refreshPreviewBtn", "click", () => {
-    const frame = $("overlayPreview");
-    if (frame) frame.src = "overlay.html?preview=1";
-  });
-
-  bind("sportSelect", "change", async () => {
-    const sport = fieldValue("sportSelect");
-    const old = settings();
-
-    if (!currentData().sportData?.[sport]) {
-      await updateAt(`current/sportData/${sport}`,
-        clone(DEFAULT_SPORT_DATA[sport] || {})
-      );
-    }
-
-    await updateAt("current/settings", {
-      ...old,
-      sport
-    });
-
-    notify(`${sport.toUpperCase()} selected`);
-  });
-
-  document.addEventListener("click", async e => {
-    const button = e.target.closest("[data-action]");
-    if (!button) return;
-
-    try {
-      await handleSportAction(button.dataset.action);
-    } catch (error) {
-      console.error(error);
-      notify(error.message || "Sport action failed");
-    }
-  });
-
-  const previewIds = [
-    ["teamALogo", "teamAPreview"],
-    ["teamBLogo", "teamBPreview"],
-    ["vsdLogoUrl", "vsdLogoPreview"],
-    ["tournamentLogoUrl", "tournamentLogoPreview"],
-    ["sponsorLogoUrl", "sponsorLogoPreview"]
-  ];
-
-  previewIds.forEach(([inputId, imageId]) => {
-    bind(inputId, "input", () => {
-      safeImage(imageId, fieldValue(inputId));
-    });
-  });
-
-  bind("graphicBgColor", "input", () => {
-    setValue("graphicBgHex", fieldValue("graphicBgColor"));
-  });
-
-  bind("graphicTextColor", "input", () => {
-    setValue("graphicTextHex", fieldValue("graphicTextColor"));
-  });
-
-  bind("graphicBgHex", "input", () => {
-    const value = fieldValue("graphicBgHex");
-    if (/^#[0-9a-f]{6}$/i.test(value)) {
-      setValue("graphicBgColor", value);
-    }
-  });
-
-  bind("graphicTextHex", "input", () => {
-    const value = fieldValue("graphicTextHex");
-    if (/^#[0-9a-f]{6}$/i.test(value)) {
-      setValue("graphicTextColor", value);
-    }
-  });
-
-  window.addEventListener("message", async event => {
-    if (event.origin !== location.origin) return;
-    if (event.data?.type !== "VSD_LAYOUT_CHANGED") return;
-
-    const { key, layout } = event.data;
-    if (!GRAPHICS.some(item => item[0] === key)) return;
-
-    await updateAt(`layout/${key}`, layout);
-  });
-}
-
-async function connect() {
-  status("Connecting...");
-
-  const firebaseModule = await import(
-    "https://www.gstatic.com/firebasejs/11.1.0/firebase-database.js"
-  );
-
-  const layoutRef = firebaseModule.ref(db, "vsd_broadcast_v2/layout");
-  const currentIdRef = firebaseModule.ref(db, "vsd_broadcast_v2/currentMatchId");
-
-  const [layoutSnap, idSnap] = await Promise.all([
-    get(layoutRef),
-    get(currentIdRef)
-  ]);
-
-  currentLayout = layoutSnap.exists()
-    ? layoutSnap.val()
-    : clone(DEFAULT_LAYOUT);
-
-  if (!layoutSnap.exists()) {
-    await save("layout", currentLayout);
-  }
-
-  currentMatchId = idSnap.exists() ? idSnap.val() : null;
-
-  if (unsubscribe) unsubscribe();
-
-  unsubscribe = onValue(rootRef, snapshot => {
-    if (!snapshot.exists()) return;
-
-    const data = snapshot.val();
-
-    current = data.current || defaultState();
-    currentLayout = data.layout || clone(DEFAULT_LAYOUT);
-    currentMatchId = data.currentMatchId || currentMatchId;
+    state = {
+      ...structuredClone(DEFAULT_STATE),
+      ...current,
+      settings: {
+        ...structuredClone(DEFAULT_STATE.settings),
+        ...(current.settings || {}),
+        teamA: {
+          ...DEFAULT_STATE.settings.teamA,
+          ...(current.settings?.teamA || {})
+        },
+        teamB: {
+          ...DEFAULT_STATE.settings.teamB,
+          ...(current.settings?.teamB || {})
+        }
+      },
+      sportData: current.sportData || {},
+      events: current.events || {},
+      layout: data.layout || current.layout || structuredClone(DEFAULT_LAYOUT),
+      matches: data.matches || {}
+    };
 
     if (isFirstLoad) {
       isFirstLoad = false;
       render();
-      loadGraphic();
     } else {
       render();
-      loadGraphic();
     }
 
-    status("Firebase Connected", "connected");
+    showMessage("Firebase Connected", "success");
   }, error => {
-    console.error(error);
-    status("Firebase Error", "error");
+    showMessage(error.message || "Firebase connection failed", "error");
   });
-
-  if (timerInterval) clearInterval(timerInterval);
-  timerInterval = setInterval(renderTimer, 500);
 }
 
-onAuthStateChanged(auth, async user => {
+/* =========================================
+   LOGIN
+========================================= */
+
+async function login(event) {
+  event.preventDefault();
+
+  const email = $("loginEmail")?.value.trim();
+  const password = $("loginPassword")?.value;
+
+  if (!email || !password) {
+    showMessage("Enter email and password", "error");
+    return;
+  }
+
+  try {
+    await signInWithEmailAndPassword(getFirebaseAuth(), email, password);
+  } catch (error) {
+    showMessage(error.message, "error");
+  }
+}
+
+async function logout() {
+  try {
+    if (firebaseUnsubscribe) firebaseUnsubscribe();
+    firebaseUnsubscribe = null;
+
+    await signOut(getFirebaseAuth());
+  } catch (error) {
+    showMessage(error.message, "error");
+  }
+}
+
+onAuthStateChanged(getFirebaseAuth(), user => {
+  currentUser = user;
+
   if (user) {
-    if (user.email !== "virenderofficialyt@gmail.com") {
-      await signOut(auth);
-      loginMessage("Unauthorized account.");
-      return;
-    }
+    if ($("loginPanel")) $("loginPanel").classList.add("hidden");
+    if ($("dashboard")) $("dashboard").classList.remove("hidden");
 
-    $("loginPanel")?.classList.add("hidden");
-    $("dashboard")?.classList.remove("hidden");
-    loginMessage("");
-
-    try {
-      await connect();
-      notify("Dashboard ready");
-    } catch (error) {
-      console.error(error);
-      status("Connection failed", "error");
-    }
+    connect();
   } else {
-    $("dashboard")?.classList.add("hidden");
-    $("loginPanel")?.classList.remove("hidden");
-    status("Not connected");
+    if ($("loginPanel")) $("loginPanel").classList.remove("hidden");
+    if ($("dashboard")) $("dashboard").classList.add("hidden");
+
+    if (firebaseUnsubscribe) firebaseUnsubscribe();
+    firebaseUnsubscribe = null;
   }
 });
 
-bindControls();
+/* =========================================
+   EVENT LISTENERS
+========================================= */
+
+$("loginForm")?.addEventListener("submit", login);
+$("logoutBtn")?.addEventListener("click", logout);
+
+$("saveMatchSettingsBtn")?.addEventListener("click", saveMatchSettings);
+
+$("scoreAPlus")?.addEventListener("click", () => changeScore("A", 1));
+$("scoreAMinus")?.addEventListener("click", () => changeScore("A", -1));
+$("scoreBPlus")?.addEventListener("click", () => changeScore("B", 1));
+$("scoreBMinus")?.addEventListener("click", () => changeScore("B", -1));
+
+$("timerStart")?.addEventListener("click", startTimer);
+$("timerPause")?.addEventListener("click", pauseTimer);
+$("timerReset")?.addEventListener("click", resetTimer);
+
+$("sportSelect")?.addEventListener("change", async event => {
+  state.settings.sport = event.target.value;
+  renderSportFields();
+
+  try {
+    await save(`${SETTINGS}/sport`, state.settings.sport);
+  } catch (error) {
+    showMessage(error.message, "error");
+  }
+});
+
+$("saveSportDataBtn")?.addEventListener("click", saveSportData);
+
+$("sportControls")?.addEventListener("click", event => {
+  const button = event.target.closest("[data-sport-action]");
+  if (!button) return;
+
+  sportAction(button.dataset.sportAction);
+});
+
+$("addEventBtn")?.addEventListener("click", addEvent);
+$("saveBroadcastBtn")?.addEventListener("click", saveBroadcastDetails);
+
+$("eventHistory")?.addEventListener("click", event => {
+  const button = event.target.closest("[data-delete-event]");
+  if (button) deleteEvent(button.dataset.deleteEvent);
+});
+
+$("graphicsList")?.addEventListener("click", event => {
+  const button = event.target.closest("[data-edit-graphic]");
+  if (button) loadGraphic(button.dataset.editGraphic);
+});
+
+$("graphicsList")?.addEventListener("change", event => {
+  const checkbox = event.target.closest("[data-graphic-visible]");
+  if (checkbox) {
+    setGraphicVisibility(checkbox.dataset.graphicVisible, checkbox.checked);
+  }
+});
+
+$("graphicSelect")?.addEventListener("change", event => {
+  loadGraphic(event.target.value);
+});
+
+$("graphicBgColor")?.addEventListener("input", event => {
+  $("graphicBgHex").value = event.target.value;
+});
+
+$("graphicTextColor")?.addEventListener("input", event => {
+  $("graphicTextHex").value = event.target.value;
+});
+
+$("graphicBgHex")?.addEventListener("change", event => {
+  if (/^#[0-9a-f]{6}$/i.test(event.target.value)) {
+    $("graphicBgColor").value = event.target.value;
+  }
+});
+
+$("graphicTextHex")?.addEventListener("change", event => {
+  if (/^#[0-9a-f]{6}$/i.test(event.target.value)) {
+    $("graphicTextColor").value = event.target.value;
+  }
+});
+
+$("applyGraphicBtn")?.addEventListener("click", applyGraphic);
+$("resetGraphicBtn")?.addEventListener("click", resetGraphic);
+$("saveAllGraphicsBtn")?.addEventListener("click", saveAllGraphics);
+
+$("masterGraphics")?.addEventListener("change", event => {
+  setMasterGraphics(event.target.checked);
+});
+
+$("undoBtn")?.addEventListener("click", undoLastAction);
+$("resetMatchBtn")?.addEventListener("click", resetMatch);
+$("deleteMatchBtn")?.addEventListener("click", deleteMatch);
+$("masterResetBtn")?.addEventListener("click", masterReset);
+
+$("matchHistory")?.addEventListener("click", event => {
+  const button = event.target.closest("[data-load-match]");
+  if (button) loadMatch(button.dataset.loadMatch);
+});
+
+$("openOverlayBtn")?.addEventListener("click", () => {
+  window.open("overlay.html", "_blank");
+});
+
+$("openOverlayBtn2")?.addEventListener("click", () => {
+  window.open("overlay.html", "_blank");
+});
+
+$("refreshPreviewBtn")?.addEventListener("click", () => {
+  const frame = $("overlayPreview");
+  if (frame) frame.src = "overlay.html?preview=1";
+});
+
+/* =========================================
+   IMAGE PREVIEWS
+========================================= */
+
+[
+  ["teamALogo", "teamAPreview"],
+  ["teamBLogo", "teamBPreview"],
+  ["vsdLogoUrl", "vsdLogoPreview"],
+  ["tournamentLogoUrl", "tournamentLogoPreview"],
+  ["sponsorLogoUrl", "sponsorLogoPreview"]
+].forEach(([inputId, imageId]) => {
+  $(inputId)?.addEventListener("input", event => {
+    safeImage(imageId, event.target.value.trim());
+  });
+});
+
+/* =========================================
+   TIMER DISPLAY
+========================================= */
+
+timerInterval = setInterval(() => {
+  renderTimer();
+}, 500);
+
+/* =========================================
+   PREVIEW MESSAGE
+========================================= */
+
+window.addEventListener("message", async event => {
+  if (event.origin !== location.origin) return;
+
+  const message = event.data || {};
+
+  if (message.type === "VSD_LAYOUT_CHANGED" && message.key && message.layout) {
+    try {
+      state.layout ||= structuredClone(DEFAULT_LAYOUT);
+      state.layout[message.key] = message.layout;
+
+      await save(`${LAYOUT}/${message.key}`, message.layout);
+      renderGraphics();
+    } catch (error) {
+      showMessage(error.message, "error");
+    }
+  }
+});
+
+/* =========================================
+   INITIAL UI
+========================================= */
+
+renderGraphics();
+loadGraphic("scoreboard");
