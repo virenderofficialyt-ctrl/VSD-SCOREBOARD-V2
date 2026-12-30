@@ -1,0 +1,327 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#08111f">
+<title>VSD SCOREBOARD V2</title>
+
+<style>
+:root{
+  --bg:#08111f;
+  --panel:#111e30;
+  --panel2:#182940;
+  --border:#293e59;
+  --blue:#287cff;
+  --green:#12c98a;
+  --red:#f04459;
+  --yellow:#ffc94d;
+  --text:#f5f7fb;
+  --muted:#9aabc2;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:Arial,sans-serif;
+}
+button,input,select{font:inherit}
+button{cursor:pointer;border:0;border-radius:9px;padding:12px 16px;font-weight:bold}
+input,select{
+  width:100%;padding:12px;background:#091629;
+  color:white;border:1px solid var(--border);border-radius:8px;
+  min-width:0;
+}
+button:disabled{opacity:.45;cursor:not-allowed}
+.app{max-width:1450px;margin:auto;padding:16px}
+.header{
+  display:flex;justify-content:space-between;align-items:center;
+  gap:12px;flex-wrap:wrap;margin-bottom:16px;
+}
+.logo{font-size:23px;font-weight:900;letter-spacing:1px}
+.logo span{color:#3892ff}
+.subtitle{font-size:12px;color:var(--muted);margin-top:5px}
+.connection{
+  padding:9px 13px;border-radius:30px;background:#173a32;
+  color:#45e3ac;font-size:12px;font-weight:bold;
+}
+.panel{
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:13px;padding:16px;margin-bottom:14px;
+}
+.panel-title{
+  font-size:15px;font-weight:900;margin:0 0 13px;
+  display:flex;justify-content:space-between;align-items:center;gap:8px;
+}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field{display:grid;gap:6px}
+.field label{font-size:12px;color:var(--muted)}
+.blue{background:var(--blue);color:white}
+.green{background:var(--green);color:#031b12}
+.red{background:var(--red);color:white}
+.gray{background:#263951;color:white}
+.yellow{background:var(--yellow);color:#302000}
+.full{width:100%}
+.scoreboard{
+  display:grid;grid-template-columns:1fr 150px 1fr;
+  align-items:center;gap:12px;
+}
+.team{
+  text-align:center;background:#0b182a;border:1px solid var(--border);
+  border-radius:12px;padding:16px 10px;
+}
+.team-name{font-size:16px;font-weight:900;margin-bottom:8px}
+.score{font-size:62px;line-height:1;font-weight:900}
+.score-buttons{display:flex;justify-content:center;gap:8px;margin-top:14px}
+.score-buttons button{font-size:21px;min-width:52px}
+.timer{text-align:center}
+.timer-value{font-size:32px;font-weight:900;color:var(--yellow)}
+.timer-status{font-size:11px;color:var(--muted);margin-top:6px}
+.timer-buttons{display:grid;gap:7px;margin-top:12px}
+.quick-buttons{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:13px;
+}
+.quick-buttons button{padding:12px 5px;font-size:12px}
+.preview{
+  width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:10px;
+  background-color:#17243a;
+  background-image:linear-gradient(45deg,#17243a 25%,#213149 25%,#213149 50%,#17243a 50%,#17243a 75%,#213149 75%);
+  background-size:24px 24px;border:1px solid var(--border);
+}
+.preview iframe{width:100%;height:100%;border:0;background:transparent}
+.row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+.row>*{flex:1}
+.muted{color:var(--muted);font-size:12px}
+details{
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:12px;margin-bottom:14px;padding:14px;
+}
+summary{font-weight:900;cursor:pointer}
+.details-body{padding-top:15px}
+.details-body h3{font-size:14px;margin:20px 0 10px}
+.toggle-line{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 0;
+}
+.toggle-line input{width:20px;height:20px}
+.footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
+.notice{font-size:12px;color:var(--muted);line-height:1.6}
+#loginScreen{
+  min-height:100vh;display:grid;place-items:center;padding:20px;
+}
+.login-card{
+  width:min(400px,100%);background:var(--panel);
+  padding:25px;border:1px solid var(--border);border-radius:15px;
+}
+.login-card h2{margin-top:0}
+.login-card input{margin:8px 0 15px}
+.hidden{display:none!important}
+#loginError{color:#ff667b;font-size:12px}
+@media(max-width:650px){
+  .app{padding:10px}
+  .grid2{grid-template-columns:1fr}
+  .scoreboard{grid-template-columns:1fr 1fr}
+  .timer{grid-column:1/-1;grid-row:1}
+  .score{font-size:48px}
+  .quick-buttons{grid-template-columns:repeat(2,1fr)}
+  .panel{padding:12px}
+}
+</style>
+</head>
+
+<body>
+
+<section id="loginScreen" class="hidden">
+  <div class="login-card">
+    <h2>VSD SCOREBOARD</h2>
+    <p class="muted">Control Panel Login</p>
+    <form id="loginForm">
+      <label>Email</label>
+      <input id="loginEmail" type="email" required placeholder="Email address">
+      <label>Password</label>
+      <input id="loginPassword" type="password" required placeholder="Password">
+      <button class="blue full" type="submit">LOGIN</button>
+      <p id="loginError"></p>
+    </form>
+  </div>
+</section>
+
+<div id="mainApp" class="app hidden">
+
+  <header class="header">
+    <div>
+      <div class="logo"><span>VSD</span> SCOREBOARD</div>
+      <div class="subtitle">ONE PAGE LIVE CONTROL SYSTEM</div>
+    </div>
+    <div class="row" style="flex:initial">
+      <span class="connection" id="connectionStatus">● CONNECTING</span>
+      <button class="gray" id="logoutButton">LOGOUT</button>
+    </div>
+  </header>
+
+  <section class="panel">
+    <div class="panel-title">MATCH DETAILS</div>
+    <div class="grid2">
+      <div class="field">
+        <label>Tournament Name</label>
+        <input id="tournamentName" placeholder="Tournament name">
+      </div>
+      <div class="field">
+        <label>Match / Venue</label>
+        <input id="matchName" placeholder="Match or venue">
+      </div>
+      <div class="field">
+        <label>Team A</label>
+        <input id="teamAName" placeholder="Team A">
+      </div>
+      <div class="field">
+        <label>Team B</label>
+        <input id="teamBName" placeholder="Team B">
+      </div>
+      <div class="field">
+        <label>Game</label>
+        <select id="sportType">
+          <option value="football">⚽ Football</option>
+          <option value="cricket">🏏 Cricket</option>
+          <option value="kabaddi">🤼 Kabaddi</option>
+          <option value="volleyball">🏐 Volleyball</option>
+          <option value="basketball">🏀 Basketball</option>
+          <option value="badminton">🏸 Badminton</option>
+          <option value="hockey">🏑 Hockey</option>
+          <option value="tennis">🎾 Tennis</option>
+          <option value="tabletennis">🏓 Table Tennis</option>
+          <option value="esports">🎮 Esports</option>
+          <option value="general">🏆 General Event</option>
+          <option value="custom">⚙ Custom</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Match Period</label>
+        <input id="matchPeriod" placeholder="1st Half">
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-title">
+      LIVE SCORE CONTROL
+      <span class="muted" id="saveStatus">Ready</span>
+    </div>
+
+    <div class="scoreboard">
+      <div class="team">
+        <div class="team-name" id="displayTeamA">TEAM A</div>
+        <div class="score" id="scoreA">0</div>
+        <div class="score-buttons">
+          <button class="green" id="addA">+</button>
+          <button class="red" id="minusA">−</button>
+        </div>
+      </div>
+
+      <div class="timer">
+        <div class="timer-value" id="timerDisplay">00:00</div>
+        <div class="timer-status" id="timerStatus">PAUSED</div>
+        <div class="timer-buttons">
+          <button class="green" id="timerStart">▶ START</button>
+          <button class="gray" id="timerPause">Ⅱ PAUSE</button>
+          <button class="gray" id="timerReset">↺ RESET</button>
+        </div>
+      </div>
+
+      <div class="team">
+        <div class="team-name" id="displayTeamB">TEAM B</div>
+        <div class="score" id="scoreB">0</div>
+        <div class="score-buttons">
+          <button class="green" id="addB">+</button>
+          <button class="red" id="minusB">−</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="quick-buttons">
+      <button class="yellow" id="yellowCardA">🟨 A CARD</button>
+      <button class="red" id="redCardA">🟥 A CARD</button>
+      <button class="yellow" id="yellowCardB">🟨 B CARD</button>
+      <button class="red" id="redCardB">🟥 B CARD</button>
+    </div>
+
+    <div class="row" style="margin-top:12px">
+      <button class="gray" id="undoButton">↩ UNDO</button>
+      <button class="red" id="resetMatchButton">RESET MATCH</button>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-title">
+      LIVE OVERLAY PREVIEW
+      <span style="color:var(--green);font-size:11px">● LIVE PREVIEW</span>
+    </div>
+    <div class="preview">
+      <iframe id="overlayPreview" src="overlay.html" title="Scoreboard Preview"></iframe>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button class="blue" id="openOverlayButton">OPEN OVERLAY</button>
+      <button class="gray" id="copyOverlayButton">COPY OVERLAY LINK</button>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-title">GRAPHICS CONTROL</div>
+    <label class="toggle-line">
+      <input type="checkbox" id="masterGraphics" checked>
+      <strong>MASTER GRAPHICS ON / OFF</strong>
+    </label>
+    <div class="notice">Graphics ON रहने पर Overlay में scoreboard दिखेगा।</div>
+  </section>
+
+  <details>
+    <summary>⚙ MORE SETTINGS</summary>
+    <div class="details-body">
+
+      <h3>Team Logos</h3>
+      <div class="grid2">
+        <div class="field">
+          <label>Team A Logo URL</label>
+          <input id="teamALogo" placeholder="Image URL">
+        </div>
+        <div class="field">
+          <label>Team B Logo URL</label>
+          <input id="teamBLogo" placeholder="Image URL">
+        </div>
+      </div>
+
+      <h3>Commentators</h3>
+      <div class="grid2">
+        <input id="commentatorA" placeholder="Commentator 1">
+        <input id="commentatorB" placeholder="Commentator 2">
+      </div>
+
+      <h3>Sponsor</h3>
+      <input id="sponsorName" placeholder="Sponsor name">
+      <input id="sponsorLogo" placeholder="Sponsor logo URL">
+
+      <h3>Scrolling Ticker</h3>
+      <input id="tickerText" placeholder="Announcement / scrolling text">
+
+      <h3>Match Options</h3>
+      <div class="grid2">
+        <input id="venueName" placeholder="Venue">
+        <input id="refereeName" placeholder="Referee">
+      </div>
+
+      <h3>Backup & Reset</h3>
+      <div class="row">
+        <button class="blue" id="exportBackup">DOWNLOAD BACKUP</button>
+        <button class="red" id="masterReset">MASTER RESET</button>
+      </div>
+    </div>
+  </details>
+
+  <div class="footer">
+    VSD ENTERTAINMENTS • SCOREBOARD V2
+  </div>
+</div>
+
+<script type="module" src="simple.js"></script>
+</body>
+</html>
