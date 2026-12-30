@@ -4,277 +4,598 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>VSD ENTERTAINMENTS LIVE OVERLAY</title>
+  <title>VSD LIVE BROADCAST OVERLAY</title>
   <link rel="stylesheet" href="overlay.css">
 </head>
 <body>
 
-<div id="broadcast">
+  <main id="broadcast">
 
-  <section class="graphic scoreboard" data-graphic="scoreboard">
-    <div class="score-top">
-      <span id="tournament">VSD ENTERTAINMENTS</span>
-      <span class="live-badge"><i></i> LIVE</span>
-    </div>
+    <!-- FOOTBALL SCOREBOARD -->
+    <section id="footballScoreboard" class="graphic scoreboard football-layout">
+      <div class="score-top">
+        <div class="tournament-area">
+          <img id="footballTournamentLogo" alt="">
+          <div>
+            <div id="footballTournament">VSD ENTERTAINMENTS</div>
+            <div id="footballVenue">LIVE MATCH</div>
+          </div>
+        </div>
+        <div class="live-label"><span></span> LIVE</div>
+      </div>
 
-    <div class="score-line">
-      <div class="team team-a">
-        <img id="teamALogo" alt="">
-        <div class="team-info">
-          <strong id="teamAName">TEAM A</strong>
-          <small id="teamAEvents"></small>
+      <div class="football-score-row">
+        <div class="football-team">
+          <img id="footballTeamALogo" alt="">
+          <div>
+            <strong id="footballTeamAName">TEAM A</strong>
+            <small id="footballTeamAEvents"></small>
+          </div>
+        </div>
+
+        <strong id="footballScoreA" class="football-score">0</strong>
+
+        <div class="football-center">
+          <strong id="footballTimer">00:00</strong>
+          <small id="footballPeriod">1ST HALF</small>
+        </div>
+
+        <strong id="footballScoreB" class="football-score">0</strong>
+
+        <div class="football-team right-team">
+          <div>
+            <strong id="footballTeamBName">TEAM B</strong>
+            <small id="footballTeamBEvents"></small>
+          </div>
+          <img id="footballTeamBLogo" alt="">
         </div>
       </div>
 
-      <strong id="scoreA" class="score-number">0</strong>
+      <div id="footballMatchTitle" class="football-match-title"></div>
+    </section>
 
-      <div class="clock">
-        <strong id="timer">00:00</strong>
-        <small id="period">1st Half</small>
-      </div>
-
-      <strong id="scoreB" class="score-number">0</strong>
-
-      <div class="team team-b">
-        <div class="team-info">
-          <strong id="teamBName">TEAM B</strong>
-          <small id="teamBEvents"></small>
+    <!-- CRICKET SCOREBOARD -->
+    <section id="cricketScoreboard" class="graphic scoreboard cricket-layout">
+      <div class="cricket-header">
+        <div class="cricket-brand">
+          <img id="cricketTournamentLogo" alt="">
+          <div>
+            <strong id="cricketTournament">VSD CRICKET LIVE</strong>
+            <small id="cricketVenue">LIVE MATCH</small>
+          </div>
         </div>
-        <img id="teamBLogo" alt="">
+
+        <div class="cricket-live"><span></span> LIVE</div>
       </div>
+
+      <div class="cricket-main">
+        <div class="cricket-batting">
+          <div class="cricket-team-name">
+            <img id="cricketBattingLogo" alt="">
+            <strong id="cricketBattingTeam">TEAM A</strong>
+            <span id="cricketInnings">1ST INNINGS</span>
+          </div>
+
+          <div class="cricket-total">
+            <strong id="cricketRuns">0</strong>
+            <span>/</span>
+            <strong id="cricketWickets">0</strong>
+          </div>
+
+          <div class="cricket-overs">
+            <span>OVERS</span>
+            <strong id="cricketOvers">0.0</strong>
+            <span id="cricketFormat">T20</span>
+          </div>
+
+          <div class="cricket-rate">
+            <div>
+              <small>CRR</small>
+              <strong id="cricketCRR">0.00</strong>
+            </div>
+            <div>
+              <small>RRR</small>
+              <strong id="cricketRRR">-</strong>
+            </div>
+            <div>
+              <small>EXTRAS</small>
+              <strong id="cricketExtras">0</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="cricket-details">
+          <div class="cricket-batsmen">
+            <div class="cricket-detail-title">BATTING</div>
+            <div class="cricket-player">
+              <span id="cricketStriker">Striker</span>
+              <strong id="cricketStrikerRuns">0</strong>
+            </div>
+            <div class="cricket-player">
+              <span id="cricketNonStriker">Non-striker</span>
+              <strong id="cricketNonStrikerRuns">0</strong>
+            </div>
+          </div>
+
+          <div class="cricket-bowler">
+            <div class="cricket-detail-title">BOWLING</div>
+            <div class="cricket-player">
+              <span id="cricketBowler">Bowler</span>
+              <strong id="cricketBowlerOvers">0.0</strong>
+            </div>
+          </div>
+
+          <div class="cricket-last-over">
+            <span>LAST BALLS</span>
+            <div id="cricketLastBalls"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="cricket-footer">
+        <span id="cricketTarget"></span>
+        <span id="cricketOpposition">VSD ENTERTAINMENTS</span>
+      </div>
+    </section>
+
+    <!-- VSD LOGO -->
+    <div id="vsdLogoGraphic" class="graphic logo-box">
+      <img id="vsdLogo" alt="VSD ENTERTAINMENTS">
     </div>
 
-    <div class="match-caption" id="matchTitle"></div>
-  </section>
+    <!-- TEAM EVENTS -->
+    <div id="teamAEventsGraphic" class="graphic team-event-box">
+      <strong id="teamAEventsTitle">TEAM A EVENTS</strong>
+      <div id="teamAEventsList"></div>
+    </div>
 
-  <section class="graphic logo-box" data-graphic="vsdLogo">
-    <img id="vsdLogo" alt="VSD Entertainments">
-  </section>
+    <div id="teamBEventsGraphic" class="graphic team-event-box">
+      <strong id="teamBEventsTitle">TEAM B EVENTS</strong>
+      <div id="teamBEventsList"></div>
+    </div>
 
-  <section class="graphic commentators" data-graphic="commentators">
-    <div id="commentator1"></div>
-    <div id="commentator2"></div>
-  </section>
+    <!-- COMMENTATORS -->
+    <div id="commentatorsGraphic" class="graphic commentators">
+      <span>COMMENTATORS</span>
+      <strong id="commentator1"></strong>
+      <strong id="commentator2"></strong>
+    </div>
 
-  <section class="graphic sponsor" data-graphic="sponsor">
-    <img id="sponsorLogo" alt="">
-    <strong id="sponsorName"></strong>
-  </section>
+    <!-- SPONSOR -->
+    <div id="sponsorGraphic" class="graphic sponsor">
+      <img id="sponsorLogo" alt="">
+      <strong id="sponsorName"></strong>
+    </div>
 
-  <section class="graphic lower-third" data-graphic="lowerThird">
-    <span id="lowerThird"></span>
-  </section>
+    <!-- LOWER THIRD -->
+    <div id="lowerThirdGraphic" class="graphic lower-third">
+      <strong id="lowerThird"></strong>
+    </div>
 
-  <section class="graphic alert-box" data-graphic="alert">
-    <strong id="alertText"></strong>
-  </section>
+    <!-- ALERT -->
+    <div id="alertGraphic" class="graphic alert-box">
+      <strong id="alertText"></strong>
+    </div>
 
-  <section class="graphic stats-box" data-graphic="stats">
-    <strong id="statsHeading">MATCH DETAILS</strong>
-    <div id="statsContent"></div>
-  </section>
+    <!-- STATS -->
+    <div id="statsGraphic" class="graphic stats-box">
+      <strong id="statsHeading">MATCH STATS</strong>
+      <div id="statsContent"></div>
+    </div>
 
-  <section class="graphic ticker" data-graphic="ticker">
-    <strong class="ticker-label">VSD LIVE</strong>
-    <div class="ticker-window"><span id="tickerText"></span></div>
-  </section>
+    <!-- TICKER -->
+    <div id="tickerGraphic" class="graphic ticker">
+      <strong>VSD</strong>
+      <div id="tickerText"></div>
+    </div>
 
-</div>
+  </main>
 
-<script type="module">
-import { getBroadcastRef, onValue } from "./firebase-config.js";
+  <script type="module">
+    import {
+      getBroadcastRef,
+      onValue
+    } from "./firebase-config.js";
 
-const $ = id => document.getElementById(id);
-const previewMode = new URLSearchParams(location.search).get("preview") === "1";
+    const $ = id => document.getElementById(id);
+    const params = new URLSearchParams(location.search);
+    const previewMode = params.get("preview") === "1";
 
-const DEFAULT_LAYOUT = {
-  scoreboard:{x:3,y:3,width:48,height:14,opacity:1,fontSize:100,bg:"#101b30",color:"#FFFFFF",visible:true},
-  teamAEvents:{x:3,y:18,width:25,height:7,opacity:1,fontSize:100,bg:"#FF263D",color:"#FFFFFF",visible:true},
-  teamBEvents:{x:29,y:18,width:25,height:7,opacity:1,fontSize:100,bg:"#1769FF",color:"#FFFFFF",visible:true},
-  vsdLogo:{x:85,y:3,width:12,height:13,opacity:1,fontSize:100,bg:"#000000",color:"#FFFFFF",visible:true},
-  commentators:{x:3,y:83,width:32,height:7,opacity:1,fontSize:100,bg:"#101b30",color:"#FFFFFF",visible:true},
-  ticker:{x:0,y:94,width:100,height:6,opacity:1,fontSize:100,bg:"#101b30",color:"#FFFFFF",visible:true},
-  sponsor:{x:65,y:82,width:30,height:9,opacity:1,fontSize:100,bg:"#FFD500",color:"#101010",visible:false},
-  alert:{x:30,y:36,width:40,height:14,opacity:1,fontSize:100,bg:"#FF263D",color:"#FFFFFF",visible:false},
-  stats:{x:70,y:20,width:27,height:20,opacity:1,fontSize:100,bg:"#101b30",color:"#FFFFFF",visible:false},
-  lowerThird:{x:3,y:72,width:60,height:8,opacity:1,fontSize:100,bg:"#9747FF",color:"#FFFFFF",visible:false}
-};
+    const DEFAULT_LAYOUT = {
+      scoreboard: { x: 3, y: 4, width: 48, height: 15, opacity: 100, fontSize: 24, visible: true },
+      teamAEvents: { x: 3, y: 21, width: 25, height: 6, opacity: 100, fontSize: 16, visible: true },
+      teamBEvents: { x: 28, y: 21, width: 25, height: 6, opacity: 100, fontSize: 16, visible: true },
+      vsdLogo: { x: 88, y: 3, width: 9, height: 12, opacity: 100, fontSize: 18, visible: true },
+      commentators: { x: 3, y: 84, width: 35, height: 8, opacity: 100, fontSize: 16, visible: true },
+      ticker: { x: 0, y: 94, width: 100, height: 6, opacity: 100, fontSize: 17, visible: true },
+      sponsor: { x: 78, y: 82, width: 19, height: 12, opacity: 100, fontSize: 16, visible: true },
+      alert: { x: 30, y: 36, width: 40, height: 12, opacity: 100, fontSize: 28, visible: true },
+      stats: { x: 77, y: 25, width: 20, height: 25, opacity: 100, fontSize: 16, visible: true },
+      lowerThird: { x: 20, y: 75, width: 60, height: 9, opacity: 100, fontSize: 22, visible: true }
+    };
 
-let latestData = {};
-let drag = null;
+    let latestData = {};
+    let latestSettings = {};
+    let layout = {};
+    let previewSelected = null;
+    let drag = null;
 
-function setText(id,value) {
-  const el = $(id);
-  if (el) el.textContent = value ?? "";
-}
+    function safeText(id, value) {
+      if ($(id)) $(id).textContent = value ?? "";
+    }
 
-function setImage(id,url) {
-  const el = $(id);
-  if (!el) return;
-  el.onerror = () => { el.style.display = "none"; };
-  if (url) {
-    el.src = url;
-    el.style.display = "block";
-  } else {
-    el.removeAttribute("src");
-    el.style.display = "none";
-  }
-}
+    function safeImage(id, url) {
+      const image = $(id);
+      if (!image) return;
 
-function formatTime(total) {
-  const n = Math.max(0,Number(total)||0);
-  return `${String(Math.floor(n/60)).padStart(2,"0")}:${String(n%60).padStart(2,"0")}`;
-}
+      if (url && /^https?:\/\//i.test(url)) {
+        image.src = url;
+        image.style.display = "block";
+        image.onerror = () => image.style.display = "none";
+      } else {
+        image.removeAttribute("src");
+        image.style.display = "none";
+      }
+    }
 
-function eventText(events,team) {
-  return Object.values(events || {})
-    .filter(e=>e.team===team)
-    .sort((a,b)=>(b.createdAt||0)-(a.createdAt||0))
-    .slice(0,3)
-    .map(e=>`${e.minute ? e.minute+"' " : ""}${e.type || "Event"}${e.player ? " · "+e.player : ""}`)
-    .join("  |  ");
-}
+    function formatTime(seconds) {
+      const total = Math.max(0, Math.floor(seconds || 0));
+      return `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
+    }
 
-function applyLayout(key,layout) {
-  const el = document.querySelector(`[data-graphic="${key}"]`);
-  if (!el) return;
+    function liveSeconds(settings) {
+      const timer = settings.timerState || {};
+      const base = Number(timer.baseSeconds ?? settings.timer ?? 0);
 
-  const g = {...DEFAULT_LAYOUT[key],...(layout||{})};
-  el.style.left = `${g.x}%`;
-  el.style.top = `${g.y}%`;
-  el.style.width = `${g.width}%`;
-  el.style.height = `${g.height}%`;
-  el.style.opacity = g.opacity;
-  el.style.background = g.bg;
-  el.style.color = g.color;
-  el.style.fontSize = `${g.fontSize || 100}%`;
-  el.style.display = g.visible === false ? "none" : "flex";
+      if (timer.running && timer.startedAt) {
+        return base + Math.max(0, Math.floor((Date.now() - timer.startedAt) / 1000));
+      }
 
-  if (previewMode) el.classList.add("editable");
-}
+      return base;
+    }
 
-function render(data) {
-  latestData = data || {};
-  const settings = latestData.current?.settings || {};
-  const teamA = settings.teamA || {};
-  const teamB = settings.teamB || {};
-  const events = latestData.current?.events || {};
+    function setText(id, value) {
+      const element = $(id);
+      if (element) element.textContent = value ?? "";
+    }
 
-  setText("tournament",settings.tournament || "VSD ENTERTAINMENTS");
-  setText("matchTitle",settings.matchTitle || settings.venue || "");
-  setText("teamAName",teamA.name || "TEAM A");
-  setText("teamBName",teamB.name || "TEAM B");
-  setText("scoreA",teamA.score ?? 0);
-  setText("scoreB",teamB.score ?? 0);
-  setText("timer",formatTime(settings.timer));
-  setText("period",settings.period || "");
+    function getEvents(events, team) {
+      return Object.values(events || {})
+        .filter(event => event.team === team)
+        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    }
 
-  $("teamAName").style.color = teamA.color || "#FFFFFF";
-  $("teamBName").style.color = teamB.color || "#FFFFFF";
+    function renderFootball(settings, events, sportData) {
+      const data = sportData.football || {};
 
-  setImage("teamALogo",teamA.logo);
-  setImage("teamBLogo",teamB.logo);
-  setImage("vsdLogo",settings.vsdLogoUrl);
-  setImage("sponsorLogo",settings.sponsorLogoUrl);
+      setText("footballTournament", settings.tournament || "VSD ENTERTAINMENTS");
+      setText("footballVenue", settings.venue || "");
+      setText("footballTeamAName", settings.teamA?.name || "TEAM A");
+      setText("footballTeamBName", settings.teamB?.name || "TEAM B");
+      setText("footballScoreA", settings.teamA?.score || 0);
+      setText("footballScoreB", settings.teamB?.score || 0);
+      setText("footballTimer", formatTime(liveSeconds(settings)));
+      setText("footballPeriod", settings.period || "1ST HALF");
+      setText("footballMatchTitle", settings.matchTitle || "");
 
-  setText("teamAEvents",eventText(events,"A"));
-  setText("teamBEvents",eventText(events,"B"));
+      safeImage("footballTeamALogo", settings.teamA?.logo);
+      safeImage("footballTeamBLogo", settings.teamB?.logo);
+      safeImage("footballTournamentLogo", settings.tournamentLogoUrl);
 
-  setText("commentator1",settings.commentator1 ? `🎙 ${settings.commentator1}` : "");
-  setText("commentator2",settings.commentator2 ? `🎙 ${settings.commentator2}` : "");
-  setText("sponsorName",settings.sponsor || "");
-  setText("lowerThird",settings.lowerThird || "");
-  setText("alertText",settings.alert || "");
-  setText("tickerText",settings.ticker || "");
+      const a = getEvents(events, "A").slice(0, 2);
+      const b = getEvents(events, "B").slice(0, 2);
 
-  const sport = settings.sport || "football";
-  const sportData = latestData.current?.sportData || {};
-  const stats = $("statsContent");
-  stats.replaceChildren();
+      setText("footballTeamAEvents", a.map(e => e.type).join(" · "));
+      setText("footballTeamBEvents", b.map(e => e.type).join(" · "));
+    }
 
-  const heading = document.createElement("div");
-  heading.textContent = `${sport.toUpperCase()} · ${settings.venue || ""}`;
-  stats.appendChild(heading);
+    function renderCricket(settings, sportData) {
+      const data = sportData.cricket || {};
+      const batting = data.battingTeam === "B" ? "B" : "A";
+      const battingTeam = batting === "B" ? settings.teamB : settings.teamA;
+      const otherTeam = batting === "B" ? settings.teamA : settings.teamB;
 
-  Object.entries(sportData).forEach(([key,value])=>{
-    const line = document.createElement("div");
-    line.textContent = `${key}: ${value}`;
-    stats.appendChild(line);
-  });
+      const runs = Number(data.runs ?? battingTeam?.score ?? 0);
+      const wickets = Number(data.wickets || 0);
+      const balls = Number(data.legalBalls || 0);
+      const overs = `${Math.floor(balls / 6)}.${balls % 6}`;
+      const crr = balls ? (runs / (balls / 6)).toFixed(2) : "0.00";
 
-  $("broadcast").style.display = settings.graphicsEnabled === false ? "none" : "block";
+      const target = Number(data.target || 0);
+      const limit = Number(data.oversLimit || 20);
+      const remaining = Math.max(0, limit * 6 - balls);
+      const rrr = target && remaining
+        ? (Math.max(0, target - runs) / (remaining / 6)).toFixed(2)
+        : "-";
 
-  const layout = latestData.layout || {};
-  Object.keys(DEFAULT_LAYOUT).forEach(key=>applyLayout(key,layout[key]));
-}
+      setText("cricketTournament", settings.tournament || "VSD CRICKET LIVE");
+      setText("cricketVenue", settings.venue || "");
+      setText("cricketBattingTeam", battingTeam?.name || "TEAM A");
+      setText("cricketInnings", `${data.innings || 1}${(data.innings || 1) === 1 ? "ST" : (data.innings || 1) === 2 ? "ND" : "TH"} INNINGS`);
+      setText("cricketRuns", runs);
+      setText("cricketWickets", wickets);
+      setText("cricketOvers", overs);
+      setText("cricketFormat", data.format || "T20");
+      setText("cricketCRR", crr);
+      setText("cricketRRR", rrr);
+      setText("cricketExtras", data.extras || 0);
+      setText("cricketStriker", data.striker || "Striker");
+      setText("cricketNonStriker", data.nonStriker || "Non-striker");
+      setText("cricketBowler", data.bowler || "Bowler");
+      setText("cricketTarget", target ? `TARGET: ${target}` : "");
+      setText("cricketOpposition", `VS ${otherTeam?.name || "TEAM B"}`);
 
-onValue(getBroadcastRef(),snapshot=>render(snapshot.val()||{}),error=>{
-  console.error("VSD overlay database error",error);
-});
+      safeImage("cricketBattingLogo", battingTeam?.logo);
+      safeImage("cricketTournamentLogo", settings.tournamentLogoUrl);
 
-/* Preview editor: drag a graphic; drag its bottom-right handle to resize. */
-if (previewMode) {
-  document.querySelectorAll(".graphic").forEach(el=>{
-    el.addEventListener("pointerdown",event=>{
-      if (event.button !== 0) return;
-      const parent = $("broadcast").getBoundingClientRect();
-      const rect = el.getBoundingClientRect();
-      const resize = event.clientX > rect.right-24 && event.clientY > rect.bottom-24;
+      const recent = data.recentBalls || [];
+      const lastBalls = $("cricketLastBalls");
+
+      if (lastBalls) {
+        lastBalls.innerHTML = recent.map(ball =>
+          `<span>${String(ball).replace(/[&<>"']/g, "")}</span>`
+        ).join("");
+      }
+
+      setText("cricketStrikerRuns", "");
+      setText("cricketNonStrikerRuns", "");
+      setText("cricketBowlerOvers", overs);
+    }
+
+    function renderCommon(settings, events, sportData) {
+      safeImage("vsdLogo", settings.vsdLogoUrl);
+      safeImage("sponsorLogo", settings.sponsorLogoUrl);
+
+      setText("commentator1", settings.commentator1);
+      setText("commentator2", settings.commentator2);
+      setText("sponsorName", settings.sponsor);
+      setText("lowerThird", settings.lowerThird);
+      setText("tickerText", settings.ticker);
+
+      const alertVisible = settings.alert && Number(settings.alertUntil || 0) > Date.now();
+
+      const alert = $("alertGraphic");
+      if (alert) {
+        alert.style.display = alertVisible ? "flex" : "none";
+      }
+
+      setText("alertText", alertVisible ? settings.alert : "");
+
+      const teamA = settings.teamA?.name || "TEAM A";
+      const teamB = settings.teamB?.name || "TEAM B";
+
+      setText("teamAEventsTitle", `${teamA} EVENTS`);
+      setText("teamBEventsTitle", `${teamB} EVENTS`);
+
+      const a = getEvents(events, "A").slice(0, 5);
+      const b = getEvents(events, "B").slice(0, 5);
+
+      const aList = $("teamAEventsList");
+      const bList = $("teamBEventsList");
+
+      if (aList) aList.innerHTML = a.map(e => `<div>${String(e.type || "").replace(/[&<>"']/g, "")} ${String(e.minute || "").replace(/[&<>"']/g, "")}</div>`).join("");
+      if (bList) bList.innerHTML = b.map(e => `<div>${String(e.type || "").replace(/[&<>"']/g, "")} ${String(e.minute || "").replace(/[&<>"']/g, "")}</div>`).join("");
+
+      const sport = settings.sport || "football";
+      const stats = sportData[sport] || {};
+
+      setText("statsHeading", `${sport.toUpperCase()} STATS`);
+
+      const statsContent = $("statsContent");
+      if (statsContent) {
+        statsContent.innerHTML = Object.entries(stats)
+          .filter(([, value]) => typeof value !== "object")
+          .slice(0, 8)
+          .map(([key, value]) => `<div><span>${String(key).replace(/[&<>"']/g, "")}</span><strong>${String(value).replace(/[&<>"']/g, "")}</strong></div>`)
+          .join("");
+      }
+    }
+
+    function applyLayout() {
+      const elements = {
+        scoreboard: $("footballScoreboard"),
+        teamAEvents: $("teamAEventsGraphic"),
+        teamBEvents: $("teamBEventsGraphic"),
+        vsdLogo: $("vsdLogoGraphic"),
+        commentators: $("commentatorsGraphic"),
+        ticker: $("tickerGraphic"),
+        sponsor: $("sponsorGraphic"),
+        alert: $("alertGraphic"),
+        stats: $("statsGraphic"),
+        lowerThird: $("lowerThirdGraphic")
+      };
+
+      Object.entries(elements).forEach(([key, element]) => {
+        if (!element) return;
+
+        const item = {
+          ...DEFAULT_LAYOUT[key],
+          ...(layout[key] || {})
+        };
+
+        element.style.left = `${item.x}%`;
+        element.style.top = `${item.y}%`;
+        element.style.width = `${item.width}%`;
+        element.style.height = `${item.height}%`;
+        element.style.opacity = item.opacity / 100;
+        element.style.fontSize = `${item.fontSize}px`;
+        element.style.backgroundColor = item.bgColor || "";
+        element.style.color = item.textColor || "";
+        element.style.display = item.visible === false ? "none" : "";
+      });
+
+      const cricket = $("cricketScoreboard");
+      if (cricket) {
+        const item = {
+          ...DEFAULT_LAYOUT.scoreboard,
+          ...(layout.scoreboard || {})
+        };
+
+        cricket.style.left = `${item.x}%`;
+        cricket.style.top = `${item.y}%`;
+        cricket.style.width = `${item.width}%`;
+        cricket.style.height = `${item.height}%`;
+        cricket.style.opacity = item.opacity / 100;
+        cricket.style.display = item.visible === false ? "none" : "";
+      }
+
+      if (latestSettings.graphicsEnabled === false) {
+        document.querySelectorAll(".graphic").forEach(el => {
+          el.style.display = "none";
+        });
+      }
+    }
+
+    function render(data) {
+      latestData = data || {};
+      const current = latestData.current || {};
+
+      latestSettings = current.settings || {};
+      layout = latestData.layout || current.layout || {};
+
+      const settings = latestSettings;
+      const events = current.events || {};
+      const sportData = current.sportData || {};
+
+      const sport = settings.sport || "football";
+
+      renderFootball(settings, events, sportData);
+      renderCricket(settings, sportData);
+      renderCommon(settings, events, sportData);
+
+      const football = $("footballScoreboard");
+      const cricket = $("cricketScoreboard");
+
+      if (football) football.style.display = sport === "cricket" ? "none" : "";
+      if (cricket) cricket.style.display = sport === "cricket" ? "" : "none";
+
+      applyLayout();
+    }
+
+    onValue(getBroadcastRef(), snapshot => {
+      render(snapshot.val() || {});
+    }, error => {
+      console.error("VSD Firebase:", error);
+    });
+
+    setInterval(() => {
+      if (latestSettings.timerState?.running) {
+        const sport = latestSettings.sport || "football";
+        if (sport === "cricket") return;
+        setText("footballTimer", formatTime(liveSeconds(latestSettings)));
+      }
+
+      if (latestSettings.alertUntil && latestSettings.alertUntil <= Date.now()) {
+        const alert = $("alertGraphic");
+        if (alert) alert.style.display = "none";
+      }
+    }, 500);
+
+    /* PREVIEW DRAG AND RESIZE */
+
+    function makeEditable() {
+      if (!previewMode) return;
+
+      document.querySelectorAll(".graphic").forEach(element => {
+        element.classList.add("editable");
+        element.addEventListener("pointerdown", startDrag);
+      });
+    }
+
+    function startDrag(event) {
+      if (!previewMode || event.target.closest("button")) return;
+
+      const element = event.currentTarget;
+      const key = element.id === "footballScoreboard" || element.id === "cricketScoreboard"
+        ? "scoreboard"
+        : Object.keys({
+            teamAEventsGraphic: "teamAEvents",
+            teamBEventsGraphic: "teamBEvents",
+            vsdLogoGraphic: "vsdLogo",
+            commentatorsGraphic: "commentators",
+            sponsorGraphic: "sponsor",
+            lowerThirdGraphic: "lowerThird",
+            alertGraphic: "alert",
+            statsGraphic: "stats",
+            tickerGraphic: "ticker"
+          }).find(id => id === element.id);
+
+      const map = {
+        teamAEventsGraphic: "teamAEvents",
+        teamBEventsGraphic: "teamBEvents",
+        vsdLogoGraphic: "vsdLogo",
+        commentatorsGraphic: "commentators",
+        sponsorGraphic: "sponsor",
+        lowerThirdGraphic: "lowerThird",
+        alertGraphic: "alert",
+        statsGraphic: "stats",
+        tickerGraphic: "ticker"
+      };
+
+      const graphicKey = map[element.id] || key;
+      if (!graphicKey) return;
+
+      previewSelected = graphicKey;
+
+      const rect = element.getBoundingClientRect();
 
       drag = {
-        el,
-        key:el.dataset.graphic,
-        startX:event.clientX,
-        startY:event.clientY,
-        left:rect.left-parent.left,
-        top:rect.top-parent.top,
-        width:rect.width,
-        height:rect.height,
-        resize
+        key: graphicKey,
+        element,
+        startX: event.clientX,
+        startY: event.clientY,
+        left: rect.left,
+        top: rect.top
       };
 
-      el.setPointerCapture(event.pointerId);
+      element.setPointerCapture(event.pointerId);
+      element.classList.add("selected");
       event.preventDefault();
-    });
+    }
 
-    el.addEventListener("pointermove",event=>{
-      if (!drag || drag.el !== el) return;
-      const parent = $("broadcast").getBoundingClientRect();
-      const dx = event.clientX-drag.startX;
-      const dy = event.clientY-drag.startY;
+    document.addEventListener("pointermove", event => {
+      if (!drag) return;
 
-      if (drag.resize) {
-        el.style.width = `${Math.max(2,(drag.width+dx)/parent.width*100)}%`;
-        el.style.height = `${Math.max(2,(drag.height+dy)/parent.height*100)}%`;
-      } else {
-        el.style.left = `${Math.max(0,Math.min(100,(drag.left+dx)/parent.width*100))}%`;
-        el.style.top = `${Math.max(0,Math.min(100,(drag.top+dy)/parent.height*100))}%`;
-      }
-    });
+      const dx = event.clientX - drag.startX;
+      const dy = event.clientY - drag.startY;
 
-    el.addEventListener("pointerup",()=>{
-      if (!drag || drag.el !== el) return;
-      const parent = $("broadcast").getBoundingClientRect();
-      const rect = el.getBoundingClientRect();
+      const width = window.innerWidth;
+      const height = window.innerHeight;
 
-      const layout = {
-        x:Math.round((rect.left-parent.left)/parent.width*100),
-        y:Math.round((rect.top-parent.top)/parent.height*100),
-        width:Math.round(rect.width/parent.width*100),
-        height:Math.round(rect.height/parent.height*100)
+      const x = Math.max(0, Math.min(100, ((drag.left + dx) / width) * 100));
+      const y = Math.max(0, Math.min(100, ((drag.top + dy) / height) * 100));
+
+      drag.element.style.left = `${x}%`;
+      drag.element.style.top = `${y}%`;
+
+      const item = {
+        ...(layout[drag.key] || DEFAULT_LAYOUT[drag.key]),
+        x,
+        y
       };
+
+      layout[drag.key] = item;
 
       window.parent.postMessage({
-        type:"VSD_LAYOUT_CHANGED",
-        key:drag.key,
-        layout
-      },location.origin);
+        type: "VSD_LAYOUT_CHANGED",
+        key: drag.key,
+        layout: item
+      }, location.origin);
+    });
 
+    document.addEventListener("pointerup", () => {
+      if (drag?.element) drag.element.classList.remove("selected");
       drag = null;
     });
-  });
-}
-</script>
 
+    makeEditable();
+
+    window.addEventListener("message", event => {
+      if (event.origin !== location.origin) return;
+      if (event.data?.type === "VSD_REFRESH") {
+        render(latestData);
+      }
+    });
+  </script>
 </body>
 </html>
