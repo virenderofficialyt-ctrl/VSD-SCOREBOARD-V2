@@ -1,0 +1,331 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VSD LIVE OVERLAY</title>
+<link rel="stylesheet" href="overlay.css">
+</head>
+
+<body>
+
+<div id="broadcast">
+
+  <section class="graphic scoreboard" data-graphic="scoreboard">
+    <div class="topline">
+      <span id="tournament">VSD ENTERTAINMENTS</span>
+      <span class="live"><i></i> LIVE</span>
+    </div>
+
+    <div class="score-row">
+      <div class="team">
+        <img id="logoA" class="team-logo" alt="">
+        <div>
+          <strong id="teamA">TEAM A</strong>
+          <small id="teamAEvents"></small>
+        </div>
+      </div>
+
+      <strong id="scoreA" class="score">0</strong>
+
+      <div class="match-clock">
+        <strong id="timer">00:00</strong>
+        <small id="period">1st Half</small>
+      </div>
+
+      <strong id="scoreB" class="score">0</strong>
+
+      <div class="team team-right">
+        <div>
+          <strong id="teamB">TEAM B</strong>
+          <small id="teamBEvents"></small>
+        </div>
+        <img id="logoB" class="team-logo" alt="">
+      </div>
+    </div>
+
+    <div class="match-title" id="matchTitle"></div>
+  </section>
+
+  <section class="graphic logo-box" data-graphic="vsdLogo">
+    <img id="vsdLogo" alt="VSD Entertainments">
+  </section>
+
+  <section class="graphic commentators" data-graphic="commentators">
+    <span id="commentator1"></span>
+    <span id="commentator2"></span>
+  </section>
+
+  <section class="graphic sponsor" data-graphic="sponsor">
+    <span id="sponsor"></span>
+  </section>
+
+  <section class="graphic lower-third" data-graphic="lowerThird">
+    <span id="lowerThird"></span>
+  </section>
+
+  <section class="graphic event-alert" data-graphic="alert">
+    <strong id="alertText"></strong>
+  </section>
+
+  <section class="graphic stats" data-graphic="stats">
+    <strong id="statsTitle">MATCH DETAILS</strong>
+    <div id="statsContent"></div>
+  </section>
+
+  <section class="graphic ticker" data-graphic="ticker">
+    <span class="ticker-label">VSD LIVE</span>
+    <div class="ticker-window">
+      <div id="tickerText"></div>
+    </div>
+  </section>
+
+</div>
+
+<script type="module">
+import {
+  getBroadcastRef,
+  onValue
+} from "./firebase-config.js";
+
+const root = getBroadcastRef();
+
+const $ = id => document.getElementById(id);
+
+const DEFAULT_LAYOUT = {
+  scoreboard: {x:3,y:3,width:42,height:13,opacity:1,bg:"#1769FF",color:"#FFFFFF",visible:true},
+  teamAEvents: {x:3,y:17,width:25,height:9,opacity:1,bg:"#FF263D",color:"#FFFFFF",visible:true},
+  teamBEvents: {x:29,y:17,width:25,height:9,opacity:1,bg:"#1769FF",color:"#FFFFFF",visible:true},
+  vsdLogo: {x:84,y:3,width:13,height:13,opacity:1,bg:"#000000",color:"#FFFFFF",visible:true},
+  commentators: {x:3,y:82,width:30,height:7,opacity:1,bg:"#111827",color:"#FFFFFF",visible:true},
+  ticker: {x:0,y:94,width:100,height:5,opacity:1,bg:"#1769FF",color:"#FFFFFF",visible:true},
+  sponsor: {x:65,y:82,width:32,height:9,opacity:1,bg:"#111827",color:"#FFFFFF",visible:false},
+  alert: {x:30,y:35,width:40,height:15,opacity:1,bg:"#FF263D",color:"#FFFFFF",visible:false},
+  stats: {x:68,y:17,width:29,height:20,opacity:1,bg:"#111827",color:"#FFFFFF",visible:false},
+  lowerThird: {x:3,y:72,width:60,height:8,opacity:1,bg:"#9747FF",color:"#FFFFFF",visible:false}
+};
+
+let broadcastData = {};
+let previewMode = new URLSearchParams(location.search).get("preview") === "1";
+let selectedGraphic = null;
+let dragState = null;
+
+function text(id, value) {
+  const el = $(id);
+  if (el) el.textContent = value ?? "";
+}
+
+function image(id, url) {
+  const el = $(id);
+  if (!el) return;
+  if (url) {
+    el.src = url;
+    el.style.display = "block";
+  } else {
+    el.removeAttribute("src");
+    el.style.display = "none";
+  }
+}
+
+function applyGraphic(key, layout) {
+  const el = document.querySelector(`[data-graphic="${key}"]`);
+  if (!el) return;
+
+  const item = {
+    ...DEFAULT_LAYOUT[key],
+    ...(layout || {})
+  };
+
+  el.style.left = `${item.x}%`;
+  el.style.top = `${item.y}%`;
+  el.style.width = `${item.width}%`;
+  el.style.height = `${item.height}%`;
+  el.style.opacity = item.opacity;
+  el.style.background = item.bg;
+  el.style.color = item.color;
+  el.style.display = item.visible === false ? "none" : "block";
+
+  if (item.fontSize) {
+    el.style.setProperty("--graphic-font-size", `${item.fontSize}%`);
+  }
+
+  el.classList.toggle("editable", previewMode);
+}
+
+function renderEvents(events, team) {
+  const list = Object.values(events || {})
+    .filter(event => event.team === team)
+    .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
+    .slice(0, 3);
+
+  return list.map(event => {
+    const minute = event.minute ? `${event.minute}' ` : "";
+    return `${minute}${event.type || "Event"}${event.player ? " · " + event.player : ""}`;
+  }).join("  |  ");
+}
+
+function render(data) {
+  broadcastData = data || {};
+
+  const settings = broadcastData.current?.settings || {};
+  const teamA = settings.teamA || {};
+  const teamB = settings.teamB || {};
+
+  text("tournament", settings.tournament || "VSD ENTERTAINMENTS");
+  text("matchTitle", settings.matchTitle || settings.venue || "");
+  text("teamA", teamA.name || "TEAM A");
+  text("teamB", teamB.name || "TEAM B");
+  text("scoreA", teamA.score || 0);
+  text("scoreB", teamB.score || 0);
+  text("period", settings.period || "");
+  text("timer", formatTime(settings.timer || 0));
+
+  $("teamA").style.color = teamA.color || "#FFFFFF";
+  $("teamB").style.color = teamB.color || "#FFFFFF";
+
+  image("logoA", teamA.logo);
+  image("logoB", teamB.logo);
+
+  const permanentLogo = broadcastData.permanent?.vsdLogo?.url;
+  const uploadedLogo = Object.values(broadcastData.assets || {})
+    .find(asset => asset.category === "vsd-logo")?.url;
+
+  image("vsdLogo", permanentLogo || uploadedLogo);
+
+  text("commentator1", settings.commentator1 ? `🎙 ${settings.commentator1}` : "");
+  text("commentator2", settings.commentator2 ? `🎙 ${settings.commentator2}` : "");
+  text("sponsor", settings.sponsor || "");
+  text("lowerThird", settings.lowerThird || "");
+  text("alertText", settings.alert || "");
+  text("tickerText", settings.ticker || "");
+
+  text("teamAEvents", renderEvents(broadcastData.events, "A"));
+  text("teamBEvents", renderEvents(broadcastData.events, "B"));
+
+  const sport = settings.sport || "football";
+  const sportData = broadcastData.current?.sportData || {};
+
+  const stats = $("statsContent");
+  if (stats) {
+    stats.replaceChildren();
+
+    const entries = Object.entries(sportData);
+    if (!entries.length) {
+      stats.textContent = `${sport.toUpperCase()} · ${settings.venue || ""}`;
+    } else {
+      entries.forEach(([key, value]) => {
+        const line = document.createElement("div");
+        line.textContent = `${key}: ${value}`;
+        stats.appendChild(line);
+      });
+    }
+  }
+
+  const enabled = settings.graphicsEnabled !== false;
+  document.getElementById("broadcast").style.display = enabled ? "block" : "none";
+
+  const layout = broadcastData.layout || DEFAULT_LAYOUT;
+
+  Object.keys(DEFAULT_LAYOUT).forEach(key => {
+    applyGraphic(key, layout[key]);
+  });
+}
+
+function formatTime(seconds) {
+  const mins = Math.floor(seconds / 60);
+  const secs = seconds % 60;
+  return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+}
+
+onValue(root, snapshot => {
+  render(snapshot.val() || {});
+});
+
+window.addEventListener("message", event => {
+  if (event.origin !== location.origin) return;
+  if (event.data?.type === "VSD_PREVIEW_REFRESH") {
+    // Firebase subscription automatically refreshes the preview.
+    render(broadcastData);
+  }
+});
+
+/* Preview-only drag and resize */
+if (previewMode) {
+  document.querySelectorAll(".graphic").forEach(el => {
+    el.addEventListener("pointerdown", event => {
+      if (event.target.tagName === "INPUT") return;
+
+      selectedGraphic = el.dataset.graphic;
+      const layout = {
+        ...(broadcastData.layout?.[selectedGraphic] || DEFAULT_LAYOUT[selectedGraphic])
+      };
+
+      window.parent.postMessage({
+        type: "VSD_GRAPHIC_SELECTED",
+        key: selectedGraphic,
+        layout
+      }, location.origin);
+
+      const rect = el.getBoundingClientRect();
+      const isResize = event.offsetX > rect.width - 22 &&
+                       event.offsetY > rect.height - 22;
+
+      dragState = {
+        el,
+        startX: event.clientX,
+        startY: event.clientY,
+        left: rect.left,
+        top: rect.top,
+        width: rect.width,
+        height: rect.height,
+        isResize
+      };
+
+      el.setPointerCapture(event.pointerId);
+      event.preventDefault();
+    });
+
+    el.addEventListener("pointermove", event => {
+      if (!dragState || dragState.el !== el) return;
+
+      const dx = event.clientX - dragState.startX;
+      const dy = event.clientY - dragState.startY;
+      const parent = document.getElementById("broadcast").getBoundingClientRect();
+
+      if (dragState.isResize) {
+        el.style.width = `${Math.max(3, (dragState.width + dx) / parent.width * 100)}%`;
+        el.style.height = `${Math.max(3, (dragState.height + dy) / parent.height * 100)}%`;
+      } else {
+        el.style.left = `${Math.max(0, (dragState.left - parent.left + dx) / parent.width * 100)}%`;
+        el.style.top = `${Math.max(0, (dragState.top - parent.top + dy) / parent.height * 100)}%`;
+      }
+    });
+
+    el.addEventListener("pointerup", event => {
+      if (!dragState || dragState.el !== el) return;
+
+      const parent = document.getElementById("broadcast").getBoundingClientRect();
+      const rect = el.getBoundingClientRect();
+
+      const layout = {
+        x: Math.round((rect.left - parent.left) / parent.width * 100),
+        y: Math.round((rect.top - parent.top) / parent.height * 100),
+        width: Math.round(rect.width / parent.width * 100),
+        height: Math.round(rect.height / parent.height * 100)
+      };
+
+      window.parent.postMessage({
+        type: "VSD_GRAPHIC_SELECTED",
+        key: selectedGraphic,
+        layout
+      }, location.origin);
+
+      dragState = null;
+    });
+  });
+}
+</script>
+
+</body>
+</html>
