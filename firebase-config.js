@@ -20,14 +20,14 @@ import {
 } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js";
 
 export const firebaseConfig = {
-  apiKey: "AIzaSyAJAJPqAC_Rz2ytmQF9xgBZBJ2Dtm0Vyig",
-  authDomain: "vsd-entertainments-live.firebaseapp.com",
-  databaseURL: "https://vsd-entertainments-live-default-rtdb.firebaseio.com",
-  projectId: "vsd-entertainments-live",
-  storageBucket: "vsd-entertainments-live.firebasestorage.app",
-  messagingSenderId: "1074932189607",
-  appId: "1:1074932189607:web:f0c6ab5ab4a7c075a2ce82",
-  measurementId: "G-ZN6J2X6M4M"
+  apiKey: "AIzaSyCIDSHAFN5MLn8EQm0uop0RvnwNZLOEAW4",
+  authDomain: "vsd-live.firebaseapp.com",
+  databaseURL: "https://vsd-live-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "vsd-live",
+  storageBucket: "vsd-live.firebasestorage.app",
+  messagingSenderId: "856809346381",
+  appId: "1:856809346381:web:9ccd489cb4c23ba3c1d304",
+  measurementId: "G-Z2DBELQCRS"
 };
 
 export const BROADCAST_ROOT_PATH = "vsd_broadcast_v2";
