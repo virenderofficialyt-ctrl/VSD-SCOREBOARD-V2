@@ -5,13 +5,14 @@
   padding: 0;
 }
 
-html, body {
+html,
+body {
   width: 100%;
   height: 100%;
   overflow: hidden;
   background: transparent !important;
   font-family: Arial, Helvetica, sans-serif;
-  color: #FFFFFF;
+  color: #fff;
 }
 
 #broadcast {
@@ -24,142 +25,405 @@ html, body {
 
 .graphic {
   position: absolute;
-  overflow: hidden;
-  border-radius: 7px;
-  pointer-events: none;
-  user-select: none;
   display: flex;
-  flex-direction: column;
-  justify-content: center;
-  background: rgba(16,27,48,.95);
-  color: #FFFFFF;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 5;
 }
 
-/* MAIN SCOREBOARD */
+.graphic img {
+  object-fit: contain;
+}
+
+/* FOOTBALL SCOREBOARD */
 
 .scoreboard {
-  padding: .5% .8%;
-  border-left: 5px solid #FFD500;
-  border-bottom: 3px solid #1769FF;
-  box-shadow: 0 4px 18px rgba(0,0,0,.35);
-  justify-content: space-between;
+  left: 3%;
+  top: 4%;
+  width: 48%;
+  min-height: 120px;
+  border-radius: 9px;
+  overflow: hidden;
+  background: rgba(7, 15, 29, .94);
+  border: 1px solid rgba(255, 255, 255, .18);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, .35);
+  flex-direction: column;
 }
 
 .score-top {
+  height: 35px;
+  min-height: 35px;
+  padding: 5px 12px;
+  background: #142b49;
   display: flex;
-  align-items: center;
   justify-content: space-between;
-  font-size: clamp(10px,.85vw,17px);
-  font-weight: 900;
-  letter-spacing: 1px;
-}
-
-.live-badge {
-  display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 3px 9px;
-  background: #FF263D;
-  border-radius: 4px;
-  color: #FFFFFF;
 }
 
-.live-badge i {
-  width: 8px;
-  height: 8px;
-  display: inline-block;
-  border-radius: 50%;
-  background: #FFFFFF;
-  animation: livePulse 1s infinite;
-}
-
-@keyframes livePulse {
-  50% { opacity: .25; }
-}
-
-.score-line {
-  display: grid;
-  grid-template-columns: 1fr auto .65fr auto 1fr;
-  align-items: center;
-  gap: 2%;
-}
-
-.team {
+.tournament-area {
   display: flex;
   align-items: center;
   gap: 8px;
   min-width: 0;
 }
 
-.team-b {
+.tournament-area img {
+  width: 25px;
+  height: 25px;
+}
+
+.tournament-area div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+#footballTournament {
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: .5px;
+}
+
+#footballVenue {
+  font-size: 9px;
+  color: #c5d3e8;
+}
+
+.live-label,
+.cricket-live {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  color: #fff;
+}
+
+.live-label span,
+.cricket-live span {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ff3434;
+  box-shadow: 0 0 10px #ff3434;
+}
+
+.football-score-row {
+  flex: 1;
+  min-height: 76px;
+  display: grid;
+  grid-template-columns: 1.6fr .65fr .8fr .65fr 1.6fr;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 12px;
+}
+
+.football-team {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.football-team img {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+}
+
+.football-team div {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 4px;
+}
+
+.football-team strong {
+  font-size: 14px;
+  font-weight: 900;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.football-team small {
+  color: #ffce53;
+  font-size: 9px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.right-team {
   justify-content: flex-end;
   text-align: right;
 }
 
-.team img {
-  flex-shrink: 0;
-  width: clamp(22px,2.3vw,46px);
-  height: clamp(22px,2.3vw,46px);
-  object-fit: contain;
-}
-
-.team-info {
-  min-width: 0;
-}
-
-.team-info strong {
-  display: block;
-  font-size: clamp(13px,1.15vw,24px);
-  font-weight: 900;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.team-info small {
-  display: block;
-  margin-top: 3px;
-  color: #FFD500;
-  font-size: clamp(8px,.65vw,13px);
-  font-weight: 800;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.score-number {
-  color: #FFD500;
-  font-size: clamp(24px,2.8vw,56px);
+.football-score {
+  font-size: 36px;
   font-weight: 1000;
   text-align: center;
-  text-shadow: 0 2px 7px rgba(0,0,0,.5);
+  color: #fff;
+  font-variant-numeric: tabular-nums;
 }
 
-.clock {
-  padding: 0 8px;
+.football-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.football-center strong {
+  font-size: 20px;
+  color: #ffd34e;
+  font-variant-numeric: tabular-nums;
+}
+
+.football-center small {
+  font-size: 9px;
+  font-weight: 900;
+  color: #d7e3f5;
+}
+
+.football-match-title {
+  min-height: 20px;
+  padding: 3px 10px;
   text-align: center;
-  border-left: 1px solid rgba(255,255,255,.3);
-  border-right: 1px solid rgba(255,255,255,.3);
+  font-size: 10px;
+  font-weight: 700;
+  background: #0e1e34;
+  color: #c9d9ee;
 }
 
-.clock strong {
-  display: block;
-  color: #00D995;
-  font-size: clamp(17px,1.55vw,32px);
+/* CRICKET SCOREBOARD */
+
+.cricket-layout {
+  min-height: 165px;
+  background: rgba(5, 18, 34, .96);
+  border: 1px solid rgba(255, 255, 255, .18);
+  border-radius: 9px;
+  flex-direction: column;
+}
+
+.cricket-header {
+  height: 37px;
+  min-height: 37px;
+  padding: 5px 12px;
+  background: linear-gradient(90deg, #064d43, #087f64);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.cricket-brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.cricket-brand img {
+  width: 27px;
+  height: 27px;
+}
+
+.cricket-brand div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+#cricketTournament {
+  font-size: 13px;
   font-weight: 900;
 }
 
-.clock small {
-  display: block;
-  font-size: clamp(8px,.65vw,13px);
-  font-weight: 700;
+#cricketVenue {
+  font-size: 9px;
+  color: #d4f5e9;
 }
 
-.match-caption {
-  text-align: center;
-  font-size: clamp(9px,.7vw,14px);
-  color: #DCE7FF;
-  font-weight: 700;
+.cricket-main {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  gap: 14px;
+  padding: 10px 13px;
+}
+
+.cricket-batting {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+}
+
+.cricket-team-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cricket-team-name img {
+  width: 25px;
+  height: 25px;
+}
+
+#cricketBattingTeam {
+  font-size: 15px;
+  font-weight: 900;
+}
+
+#cricketInnings {
+  margin-left: auto;
+  padding: 3px 6px;
+  background: #174b3f;
+  color: #b8f6dc;
+  border-radius: 3px;
+  font-size: 8px;
+  font-weight: 900;
+}
+
+.cricket-total {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  line-height: 1;
+}
+
+.cricket-total strong {
+  font-size: 43px;
+  font-weight: 1000;
+  font-variant-numeric: tabular-nums;
+}
+
+.cricket-total span {
+  font-size: 28px;
+  color: #8ca3b8;
+}
+
+.cricket-overs {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11px;
+  color: #c3d3e2;
+}
+
+.cricket-overs strong {
+  font-size: 15px;
+  color: #fff;
+}
+
+#cricketFormat {
+  margin-left: auto;
+  color: #7de4bb;
+  font-weight: 900;
+}
+
+.cricket-rate {
+  display: flex;
+  gap: 18px;
+  margin-top: 3px;
+}
+
+.cricket-rate div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.cricket-rate small {
+  font-size: 8px;
+  color: #9bb0c5;
+  font-weight: 800;
+}
+
+.cricket-rate strong {
+  font-size: 13px;
+  color: #fff;
+}
+
+.cricket-details {
+  border-left: 1px solid rgba(255, 255, 255, .13);
+  padding-left: 13px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 7px;
+}
+
+.cricket-detail-title {
+  font-size: 9px;
+  color: #70dfb5;
+  font-weight: 900;
+  letter-spacing: 1px;
+  margin-bottom: 4px;
+}
+
+.cricket-player {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  padding: 3px 0;
+}
+
+.cricket-player span {
+  color: #d4e0ed;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.cricket-player strong {
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+
+.cricket-last-over {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cricket-last-over > span {
+  font-size: 8px;
+  font-weight: 900;
+  color: #9bb0c5;
+}
+
+#cricketLastBalls {
+  display: flex;
+  gap: 4px;
+}
+
+#cricketLastBalls span {
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #174b3f;
+  color: #b8f6dc;
+  font-size: 9px;
+  font-weight: 900;
+}
+
+.cricket-footer {
+  height: 23px;
+  min-height: 23px;
+  padding: 4px 12px;
+  background: #102b39;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 9px;
+  font-weight: 800;
+  color: #c5e6dc;
 }
 
 /* VSD LOGO */
@@ -167,26 +431,58 @@ html, body {
 .logo-box {
   align-items: center;
   justify-content: center;
-  background: transparent !important;
-  overflow: visible;
+  background: transparent;
 }
 
 .logo-box img {
   width: 100%;
   height: 100%;
-  object-fit: contain;
-  filter: drop-shadow(0 3px 8px rgba(0,0,0,.5));
+}
+
+/* TEAM EVENTS */
+
+.team-event-box {
+  flex-direction: column;
+  gap: 5px;
+  padding: 8px 10px;
+  border-radius: 5px;
+  background: rgba(8, 17, 32, .88);
+  border-left: 3px solid #ffb62e;
+  font-size: 12px;
+}
+
+.team-event-box > strong {
+  color: #ffcf60;
+  font-size: 10px;
+  letter-spacing: .5px;
+}
+
+.team-event-box div div {
+  padding: 2px 0;
+  color: #fff;
+  font-weight: 700;
 }
 
 /* COMMENTATORS */
 
 .commentators {
-  padding: 8px 14px;
-  gap: 5px;
-  border-left: 4px solid #00D9FF;
-  background: rgba(9,18,37,.94);
-  font-size: clamp(11px,.9vw,18px);
-  font-weight: 800;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  padding: 8px 12px;
+  border-left: 3px solid #35a7ff;
+  background: rgba(7, 17, 31, .88);
+}
+
+.commentators span {
+  color: #8ecbff;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 1px;
+}
+
+.commentators strong {
+  font-size: 13px;
 }
 
 /* SPONSOR */
@@ -196,107 +492,106 @@ html, body {
   justify-content: center;
   gap: 8px;
   padding: 7px;
-  background: rgba(255,213,0,.96);
-  color: #101010;
-  border: 2px solid #FFFFFF;
-  text-align: center;
-  font-size: clamp(12px,1vw,22px);
-  font-weight: 1000;
+  background: rgba(255, 255, 255, .94);
+  color: #101c2d;
+  border-radius: 5px;
 }
 
 .sponsor img {
-  max-width: 35%;
-  max-height: 75%;
-  object-fit: contain;
+  width: 35%;
+  height: 75%;
+}
+
+.sponsor strong {
+  font-size: 13px;
+  font-weight: 900;
+  text-align: center;
 }
 
 /* LOWER THIRD */
 
 .lower-third {
   align-items: center;
-  padding: 10px 18px;
-  background: rgba(151,71,255,.96);
-  border-left: 5px solid #FFD500;
-  font-size: clamp(13px,1.2vw,25px);
+  justify-content: center;
+  padding: 8px 16px;
+  background: linear-gradient(90deg, #092b55, #155eaa);
+  border-left: 5px solid #ffc83d;
+  border-radius: 4px;
+}
+
+.lower-third strong {
+  font-size: 20px;
   font-weight: 900;
 }
 
-/* EVENT ALERT */
+/* ALERT */
 
 .alert-box {
   align-items: center;
   justify-content: center;
-  text-align: center;
   padding: 12px;
-  background: rgba(255,38,61,.96);
-  border: 3px solid #FFFFFF;
-  box-shadow: 0 0 28px rgba(255,38,61,.45);
+  background: rgba(183, 25, 34, .96);
+  border: 2px solid #ffb1b1;
+  border-radius: 7px;
+  text-align: center;
+  z-index: 20;
 }
 
 .alert-box strong {
-  font-size: clamp(19px,2vw,40px);
+  font-size: 25px;
   font-weight: 1000;
   text-transform: uppercase;
 }
 
-/* STATISTICS */
+/* STATS */
 
 .stats-box {
-  padding: 12px;
-  background: rgba(8,15,32,.95);
-  border-top: 4px solid #00D995;
-  font-size: clamp(11px,.85vw,17px);
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  background: rgba(7, 17, 31, .92);
+  border-top: 3px solid #28a7ff;
+  border-radius: 5px;
 }
 
 .stats-box > strong {
-  color: #FFD500;
-  margin-bottom: 7px;
+  font-size: 12px;
+  color: #80c9ff;
 }
 
 #statsContent {
-  line-height: 1.7;
-  font-weight: 700;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+#statsContent div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
 }
 
 /* TICKER */
 
 .ticker {
-  flex-direction: row;
   align-items: center;
-  border-radius: 0;
-  background: rgba(8,15,32,.97);
-  border-top: 3px solid #FFD500;
+  gap: 12px;
+  padding: 5px 15px;
+  background: rgba(5, 13, 25, .96);
+  border-top: 2px solid #ffbd35;
 }
 
-.ticker-label {
-  flex-shrink: 0;
-  height: 100%;
-  padding: 0 14px;
-  display: flex;
-  align-items: center;
-  background: #FF263D;
-  color: #FFFFFF;
-  font-size: clamp(10px,.8vw,16px);
+.ticker > strong {
+  color: #ffcb4a;
+  font-size: 14px;
   font-weight: 1000;
 }
 
-.ticker-window {
-  flex: 1;
-  overflow: hidden;
-  white-space: nowrap;
-}
-
 #tickerText {
-  display: inline-block;
-  padding-left: 100%;
-  font-size: clamp(11px,.9vw,18px);
-  font-weight: 800;
-  animation: tickerScroll 22s linear infinite;
-}
-
-@keyframes tickerScroll {
-  from { transform: translateX(0); }
-  to { transform: translateX(-100%); }
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
 }
 
 /* PREVIEW EDITING */
@@ -304,36 +599,60 @@ html, body {
 .editable {
   pointer-events: auto;
   cursor: move;
-  outline: 1px dashed rgba(255,213,0,.95);
-  outline-offset: 2px;
-  touch-action: none;
+  outline: 1px dashed rgba(255, 255, 255, .45);
 }
 
-.editable::after {
-  content: "↘";
-  position: absolute;
-  right: 2px;
-  bottom: 2px;
-  width: 20px;
-  height: 20px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: #FFD500;
-  color: #111111;
-  border-radius: 3px;
-  font-weight: 900;
-  pointer-events: none;
+.editable.selected {
+  outline: 2px solid #24d7ff;
+  box-shadow: 0 0 15px rgba(36, 215, 255, .6);
 }
-
-/* MOBILE PREVIEW */
 
 @media (max-width: 700px) {
   .scoreboard {
-    border-left-width: 3px;
+    min-height: 95px;
   }
 
-  .team-info small {
-    white-space: normal;
+  .football-score-row {
+    min-height: 58px;
+    padding: 5px;
+    gap: 2px;
+  }
+
+  .football-team img {
+    width: 22px;
+    height: 22px;
+  }
+
+  .football-team strong {
+    font-size: 9px;
+  }
+
+  .football-score {
+    font-size: 24px;
+  }
+
+  .football-center strong {
+    font-size: 14px;
+  }
+
+  .cricket-layout {
+    min-height: 135px;
+  }
+
+  .cricket-main {
+    gap: 7px;
+    padding: 7px;
+  }
+
+  .cricket-total strong {
+    font-size: 32px;
+  }
+
+  .cricket-details {
+    padding-left: 7px;
+  }
+
+  .cricket-player {
+    font-size: 9px;
   }
 }
